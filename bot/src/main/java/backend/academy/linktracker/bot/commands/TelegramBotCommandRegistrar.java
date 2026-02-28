@@ -1,0 +1,30 @@
+package backend.academy.linktracker.bot.commands;
+
+import backend.academy.linktracker.bot.TelegramApiClient;
+import com.pengrad.telegrambot.model.BotCommand;
+import jakarta.annotation.PostConstruct;
+import java.util.Comparator;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class TelegramBotCommandRegistrar {
+
+    private final TelegramApiClient telegramApiClient;
+    private final List<TelegramCommandHandler> handlers;
+
+    @PostConstruct
+    void registerCommands() {
+        BotCommand[] commands = handlers.stream()
+                .sorted(Comparator.comparing(TelegramCommandHandler::command))
+                .map(h -> new BotCommand(h.command(), h.description()))
+                .toArray(BotCommand[]::new);
+
+        telegramApiClient.setMyCommands(commands);
+        log.info("Telegram commands were sent to Telegram API");
+    }
+}
