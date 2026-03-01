@@ -50,8 +50,15 @@ public class CommandDispatcher {
 
         if (update.editedMessage() != null) return update.editedMessage().chat().id();
 
-        if (update.callbackQuery() != null && update.callbackQuery().message() != null)
-            return update.callbackQuery().message().chat().id();
+        if (update.callbackQuery() != null
+            && update.callbackQuery().maybeInaccessibleMessage() != null
+            && update.callbackQuery().maybeInaccessibleMessage().chat() != null) {
+
+            return update.callbackQuery()
+                .maybeInaccessibleMessage()
+                .chat()
+                .id();
+        }
 
         return null;
     }
