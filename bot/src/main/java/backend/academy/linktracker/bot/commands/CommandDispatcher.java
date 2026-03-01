@@ -4,8 +4,10 @@ import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class CommandDispatcher {
@@ -16,9 +18,15 @@ public class CommandDispatcher {
     private final UnknownCommandHandler unknownHandler;
 
     public SendMessage dispatch(Update update) {
+        Long chatId = extractChatId(update);
+
+        if (chatId == null) {
+            log.atWarn().addKeyValue("updateId", update.updateId()).log("Update without chatId");
+            return null;
+        }
 
         if (update.message() == null || update.message().text() == null) {
-            return unknownHandler.handle(update.message().chat().id());
+            return unknownHandler.handle(chatId);
         }
 
         String command = extractCommand(update.message().text());
@@ -34,5 +42,17 @@ public class CommandDispatcher {
 
     private String extractCommand(String text) {
         return text.trim().split(COMMAND_SEPARATOR_REGEX)[COMMAND_INDEX];
+    }
+
+    private Long extractChatId(Update update) {
+
+        if (update.message() != null) return update.message().chat().id();
+
+        if (update.editedMessage() != null) return update.editedMessage().chat().id();
+
+        if (update.callbackQuery() != null && update.callbackQuery().message() != null)
+            return update.callbackQuery().message().chat().id();
+
+        return null;
     }
 }
