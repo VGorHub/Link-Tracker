@@ -26,9 +26,10 @@ public class TelegramApiClient {
 
         } else {
             log.atDebug()
+                    .setMessage("Telegram message sent")
                     .addKeyValue("chatId", sendMessage.getChatId())
                     .addKeyValue("method", "sendMessage")
-                    .log("Telegram message sent");
+                    .log();
         }
     }
 
@@ -42,9 +43,10 @@ public class TelegramApiClient {
                     .log();
         } else {
             log.atInfo()
+                    .setMessage("Telegram commands registered")
                     .addKeyValue("commandCount", commands.length)
                     .addKeyValue("method", "setMyCommands")
-                    .log("Telegram commands registered");
+                    .log();
         }
     }
 }
