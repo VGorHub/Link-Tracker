@@ -1,7 +1,5 @@
 package backend.academy.linktracker.bot.commands;
 
-import static net.logstash.logback.argument.StructuredArguments.kv;
-
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.util.List;
@@ -23,7 +21,7 @@ public class CommandDispatcher {
         Long chatId = extractChatId(update);
 
         if (chatId == null) {
-            log.warn("Update without chatId", kv("updateId", update.updateId()));
+            log.atWarn().addKeyValue("updateId", update.updateId()).log("Update without chatId");
             return null;
         }
 
@@ -51,6 +49,13 @@ public class CommandDispatcher {
         if (update.message() != null) return update.message().chat().id();
 
         if (update.editedMessage() != null) return update.editedMessage().chat().id();
+
+        if (update.callbackQuery() != null
+                && update.callbackQuery().maybeInaccessibleMessage() != null
+                && update.callbackQuery().maybeInaccessibleMessage().chat() != null) {
+
+            return update.callbackQuery().maybeInaccessibleMessage().chat().id();
+        }
 
         return null;
     }
