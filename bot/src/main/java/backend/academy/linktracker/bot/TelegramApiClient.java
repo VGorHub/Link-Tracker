@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot;
 
+import static net.logstash.logback.argument.StructuredArguments.kv;
+
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -18,33 +20,31 @@ public class TelegramApiClient {
         var response = telegramBot.execute(sendMessage);
 
         if (!response.isOk()) {
-            log.atError()
-                    .setMessage("Failed to send message")
-                    .addKeyValue("errorCode", response.errorCode())
-                    .addKeyValue("description", response.description())
-                    .log();
-
-        } else {
-            log.atDebug()
-                    .addKeyValue("chatId", sendMessage.getChatId())
-                    .addKeyValue("method", "sendMessage")
-                    .log("Telegram message sent");
+            log.error(
+                    "Failed to send telegram message",
+                    kv("method", "sendMessage"),
+                    kv("chatId", sendMessage.getChatId()),
+                    kv("errorCode", response.errorCode()),
+                    kv("description", response.description()));
+            return;
         }
+
+        log.debug("Telegram message sent", kv("method", "sendMessage"), kv("chatId", sendMessage.getChatId()));
     }
 
     public void setMyCommands(BotCommand[] commands) {
         var response = telegramBot.execute(new SetMyCommands(commands));
+
         if (!response.isOk()) {
-            log.atError()
-                    .setMessage("Failed to setMyCommands")
-                    .addKeyValue("errorCode", response.errorCode())
-                    .addKeyValue("description", response.description())
-                    .log();
-        } else {
-            log.atInfo()
-                    .addKeyValue("commandCount", commands.length)
-                    .addKeyValue("method", "setMyCommands")
-                    .log("Telegram commands registered");
+            log.error(
+                    "Failed to set telegram commands",
+                    kv("method", "setMyCommands"),
+                    kv("commandCount", commands.length),
+                    kv("errorCode", response.errorCode()),
+                    kv("description", response.description()));
+            return;
         }
+
+        log.info("Telegram commands registered", kv("method", "setMyCommands"), kv("commandCount", commands.length));
     }
 }
