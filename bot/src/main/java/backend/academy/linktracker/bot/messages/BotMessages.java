@@ -28,12 +28,8 @@ public class BotMessages {
     public static final String ALREADY_REGISTERED_RESPONSE =
             "Вы уже зарегистрированы. Используйте /help, чтобы посмотреть доступные команды.";
 
-    public static final String LINK_UPDATE_TEMPLATE = """
-Обновление по отслеживаемой ссылке
-
-Ссылка: %s
-Описание: %s
-""";
+    public static final String LINK_UPDATE_TEMPLATE =
+            "Обновление по отслеживаемой ссылке%n%nСсылка: %s%nОписание: %s%n";
 
     public static final String LINK_UPDATE_DEFAULT_DESCRIPTION = "Обнаружены изменения.";
 }
