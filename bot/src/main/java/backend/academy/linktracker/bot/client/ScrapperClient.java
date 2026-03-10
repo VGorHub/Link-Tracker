@@ -117,9 +117,7 @@ public class ScrapperClient {
             error = new com.fasterxml.jackson.databind.ObjectMapper()
                     .readValue(response.getBody(), ApiErrorResponse.class);
         } catch (Exception exception) {
-            log.atDebug()
-                .setCause(exception)
-                .log("Failed to parse scrapper error response body");
+            log.atDebug().setCause(exception).log("Failed to parse scrapper error response body");
         }
 
         String description = error != null && error.exceptionMessage() != null
