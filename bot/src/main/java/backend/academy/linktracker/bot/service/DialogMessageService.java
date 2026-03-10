@@ -19,7 +19,6 @@ import com.pengrad.telegrambot.request.SendMessage;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -34,13 +33,11 @@ public class DialogMessageService {
     private final ScrapperClient scrapperClient;
 
     public SendMessage handle(long chatId, String text) {
-        Optional<DialogSession> optionalSession = dialogSessionRepository.findByChatId(chatId);
+        DialogSession session = dialogSessionRepository.findByChatId(chatId).orElse(null);
 
-        if (optionalSession.isEmpty()) {
+        if (session == null) {
             return new SendMessage(chatId, NO_ACTIVE_DIALOG_FALLBACK_RESPONSE);
         }
-
-        DialogSession session = optionalSession.get();
 
         return switch (session.getState()) {
             case WAITING_TRACK_LINK -> handleTrackLink(chatId, session, text);
