@@ -14,3 +14,5 @@ app:
 
   scrapper:
     base-url: http://localhost:8081
+    connect-timeout: 3s
+    read-timeout: 5s

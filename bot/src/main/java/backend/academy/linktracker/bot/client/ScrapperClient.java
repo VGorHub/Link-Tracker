@@ -6,6 +6,8 @@ import backend.academy.linktracker.bot.dto.scrapper.LinkResponse;
 import backend.academy.linktracker.bot.dto.scrapper.ListLinksResponse;
 import backend.academy.linktracker.bot.dto.scrapper.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
@@ -109,13 +111,12 @@ public class ScrapperClient {
     }
 
     private ScrapperClientException buildException(org.springframework.http.client.ClientHttpResponse response)
-            throws java.io.IOException {
+            throws IOException {
 
         ApiErrorResponse error = null;
 
         try {
-            error = new com.fasterxml.jackson.databind.ObjectMapper()
-                    .readValue(response.getBody(), ApiErrorResponse.class);
+            error = new ObjectMapper().readValue(response.getBody(), ApiErrorResponse.class);
         } catch (Exception exception) {
             log.atDebug().setCause(exception).log("Failed to parse scrapper error response body");
         }

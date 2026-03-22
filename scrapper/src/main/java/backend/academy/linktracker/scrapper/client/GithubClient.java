@@ -2,7 +2,7 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
-import backend.academy.linktracker.scrapper.service.LinkParserService.GithubCoordinates;
+import backend.academy.linktracker.scrapper.service.link.LinkMetadata.GithubCoordinates;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatusCode;
@@ -22,7 +22,7 @@ public class GithubClient {
                 .uri("/repos/{owner}/{repo}", coordinates.owner(), coordinates.repository())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, httpResponse) -> {
-                    throw buildException(httpResponse, "GitHub");
+                    throw buildException(httpResponse);
                 })
                 .body(GithubRepositoryResponse.class);
 
@@ -33,8 +33,8 @@ public class GithubClient {
         return response;
     }
 
-    private ExternalClientException buildException(ClientHttpResponse response, String source) throws IOException {
-        return new ExternalClientException("Ошибка при обращении к " + source + ". HTTP status: "
+    private ExternalClientException buildException(ClientHttpResponse response) throws IOException {
+        return new ExternalClientException("Ошибка при обращении к " + "GitHub" + ". HTTP status: "
                 + response.getStatusCode().value());
     }
 }

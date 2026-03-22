@@ -47,6 +47,21 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, exception);
     }
 
+    @ExceptionHandler(ExternalClientException.class)
+    public ResponseEntity<ApiErrorResponse> handleExternalClient(ExternalClientException exception) {
+        return buildResponse(HttpStatus.BAD_GATEWAY, exception);
+    }
+
+    @ExceptionHandler(BotClientException.class)
+    public ResponseEntity<ApiErrorResponse> handleBotClient(BotClientException exception) {
+        return buildResponse(HttpStatus.BAD_GATEWAY, exception);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception exception) {
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, exception);
+    }
+
     private ResponseEntity<ApiErrorResponse> buildResponse(HttpStatus status, Exception exception) {
         ApiErrorResponse body = new ApiErrorResponse(
                 status.getReasonPhrase(),

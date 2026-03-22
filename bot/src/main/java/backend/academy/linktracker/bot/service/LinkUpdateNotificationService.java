@@ -38,7 +38,17 @@ public class LinkUpdateNotificationService {
                 continue;
             }
 
-            telegramApiClient.sendMessage(chatId, message);
+            try {
+                telegramApiClient.sendMessage(chatId, message);
+            } catch (Exception exception) {
+                log.atError()
+                        .setMessage("Failed to send link update notification")
+                        .addKeyValue("chatId", chatId)
+                        .addKeyValue("linkId", request.id())
+                        .addKeyValue("url", request.url())
+                        .setCause(exception)
+                        .log();
+            }
         }
 
         log.atInfo()
