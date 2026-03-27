@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.commands;
+package backend.academy.linktracker.bot.commands.handler;
 
 import com.pengrad.telegrambot.request.SendMessage;
 import org.springframework.stereotype.Component;

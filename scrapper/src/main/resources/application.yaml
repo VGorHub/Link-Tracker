@@ -6,8 +6,16 @@ spring:
     name: scrapper
 
 app:
+  bot:
+    base-url: http://localhost:8080
+    connect-timeout: 3s
+    read-timeout: 5s
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    connect-timeout: 3s
+    read-timeout: 10s
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    connect-timeout: 3s
+    read-timeout: 10s

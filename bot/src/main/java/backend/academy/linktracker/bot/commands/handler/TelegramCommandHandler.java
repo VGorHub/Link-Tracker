@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.commands;
+package backend.academy.linktracker.bot.commands.handler;
 
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -11,7 +11,11 @@ public interface TelegramCommandHandler {
 
     SendMessage handle(Update update);
 
-    default boolean supports(String command) {
-        return command().equals(command);
+    default boolean supports(String incomingCommand) {
+        return command().equals(incomingCommand);
+    }
+
+    default boolean visibleInHelp() {
+        return true;
     }
 }

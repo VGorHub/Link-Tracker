@@ -1,7 +1,9 @@
-package backend.academy.linktracker.bot.commands;
+package backend.academy.linktracker.bot.commands.handler;
 
+import backend.academy.linktracker.bot.commands.BotCommands;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
+import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -10,7 +12,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class HelpCommandHandler implements TelegramCommandHandler {
 
-    public static final String HELP_COMMAND = "/help";
     public static final String HELP_DESCRIPTION = "Список команд";
 
     private static final String HELP_HEADER = "Доступные команды:\n";
@@ -21,7 +22,7 @@ public class HelpCommandHandler implements TelegramCommandHandler {
 
     @Override
     public String command() {
-        return HELP_COMMAND;
+        return BotCommands.HELP;
     }
 
     @Override
@@ -31,17 +32,18 @@ public class HelpCommandHandler implements TelegramCommandHandler {
 
     @Override
     public SendMessage handle(Update update) {
-        Long chatId = update.message().chat().id();
+        long chatId = update.message().chat().id();
 
         StringBuilder help = new StringBuilder(HELP_HEADER);
 
-        for (TelegramCommandHandler handler : handlers) {
-            help.append(handler.command())
-                    .append(HELP_SEPARATOR)
-                    .append(handler.description())
-                    .append(NEW_LINE);
-        }
+        handlers.stream()
+                .filter(TelegramCommandHandler::visibleInHelp)
+                .sorted(Comparator.comparing(TelegramCommandHandler::command))
+                .forEach(handler -> help.append(handler.command())
+                        .append(HELP_SEPARATOR)
+                        .append(handler.description())
+                        .append(NEW_LINE));
 
-        return new SendMessage(chatId.longValue(), help.toString());
+        return new SendMessage(chatId, help.toString());
     }
 }
