@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.commands;
 
 import backend.academy.linktracker.bot.TelegramApiClient;
+import backend.academy.linktracker.bot.commands.handler.TelegramCommandHandler;
 import com.pengrad.telegrambot.model.BotCommand;
 import jakarta.annotation.PostConstruct;
 import java.util.Comparator;
@@ -20,8 +21,9 @@ public class TelegramBotCommandRegistrar {
     @PostConstruct
     void registerCommands() {
         BotCommand[] commands = handlers.stream()
+                .filter(TelegramCommandHandler::visibleInHelp)
                 .sorted(Comparator.comparing(TelegramCommandHandler::command))
-                .map(h -> new BotCommand(h.command(), h.description()))
+                .map(handler -> new BotCommand(handler.command(), handler.description()))
                 .toArray(BotCommand[]::new);
 
         telegramApiClient.setMyCommands(commands);
