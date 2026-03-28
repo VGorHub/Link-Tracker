@@ -8,9 +8,9 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UNTRACKE
 import static backend.academy.linktracker.bot.messages.BotMessages.NO_ACTIVE_DIALOG_FALLBACK_RESPONSE;
 import static backend.academy.linktracker.bot.messages.BotMessages.TRACK_TAGS_REQUEST;
 
+import backend.academy.linktracker.api.dto.AddLinkRequest;
+import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.client.ScrapperClient;
-import backend.academy.linktracker.bot.dto.scrapper.AddLinkRequest;
-import backend.academy.linktracker.bot.dto.scrapper.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import backend.academy.linktracker.bot.model.DialogSession;
 import backend.academy.linktracker.bot.model.DialogState;
@@ -65,7 +65,7 @@ public class DialogMessageService {
         List<String> tags = parseTags(text);
 
         try {
-            scrapperClient.addLink(chatId, new AddLinkRequest(link, tags));
+            scrapperClient.addLink(chatId, new AddLinkRequest(link).tags(tags));
             dialogSessionRepository.deleteByChatId(chatId);
             return new SendMessage(chatId, LINK_TRACKED_RESPONSE);
         } catch (ScrapperClientException exception) {

@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.exception;
 
-import backend.academy.linktracker.scrapper.dto.ApiErrorResponse;
+import backend.academy.linktracker.api.dto.ApiErrorResponse;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.springframework.http.HttpStatus;

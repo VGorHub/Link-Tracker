@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.service;
 
+import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkSubscriptionRepository;
 import java.util.List;

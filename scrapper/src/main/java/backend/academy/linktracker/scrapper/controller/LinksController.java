@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.controller;
 
-import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
-import backend.academy.linktracker.scrapper.dto.LinkResponse;
-import backend.academy.linktracker.scrapper.dto.ListLinksResponse;
-import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
+import backend.academy.linktracker.api.dto.AddLinkRequest;
+import backend.academy.linktracker.api.dto.LinkResponse;
+import backend.academy.linktracker.api.dto.ListLinksResponse;
+import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

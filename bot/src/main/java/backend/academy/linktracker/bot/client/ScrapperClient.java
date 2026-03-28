@@ -1,10 +1,10 @@
 package backend.academy.linktracker.bot.client;
 
-import backend.academy.linktracker.bot.dto.scrapper.AddLinkRequest;
-import backend.academy.linktracker.bot.dto.scrapper.ApiErrorResponse;
-import backend.academy.linktracker.bot.dto.scrapper.LinkResponse;
-import backend.academy.linktracker.bot.dto.scrapper.ListLinksResponse;
-import backend.academy.linktracker.bot.dto.scrapper.RemoveLinkRequest;
+import backend.academy.linktracker.api.dto.AddLinkRequest;
+import backend.academy.linktracker.api.dto.ApiErrorResponse;
+import backend.academy.linktracker.api.dto.LinkResponse;
+import backend.academy.linktracker.api.dto.ListLinksResponse;
+import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -64,7 +64,7 @@ public class ScrapperClient {
 
         log.atInfo()
                 .addKeyValue(CHAT_ID, chatId)
-                .addKeyValue("linksCount", response == null ? null : response.size())
+                .addKeyValue("linksCount", response == null ? null : response.getSize())
                 .log("Links loaded from scrapper");
 
         return response;
@@ -84,7 +84,7 @@ public class ScrapperClient {
 
         log.atInfo()
                 .addKeyValue(CHAT_ID, chatId)
-                .addKeyValue("link", request.link())
+                .addKeyValue("link", request.getLink())
                 .log("Link added in scrapper");
 
         return response;
@@ -104,7 +104,7 @@ public class ScrapperClient {
 
         log.atInfo()
                 .addKeyValue(CHAT_ID, chatId)
-                .addKeyValue("link", request.link())
+                .addKeyValue("link", request.getLink())
                 .log("Link removed from scrapper");
 
         return response;
@@ -121,8 +121,8 @@ public class ScrapperClient {
             log.atDebug().setCause(exception).log("Failed to parse scrapper error response body");
         }
 
-        String description = error != null && error.exceptionMessage() != null
-                ? error.exceptionMessage()
+        String description = error != null && error.getExceptionMessage() != null
+                ? error.getExceptionMessage()
                 : "Ошибка при обращении к scrapper";
 
         return new ScrapperClientException(response.getStatusCode().value(), description);

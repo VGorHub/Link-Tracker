@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
-import backend.academy.linktracker.scrapper.dto.LinkResponse;
-import backend.academy.linktracker.scrapper.dto.ListLinksResponse;
-import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
+import backend.academy.linktracker.api.dto.AddLinkRequest;
+import backend.academy.linktracker.api.dto.LinkResponse;
+import backend.academy.linktracker.api.dto.ListLinksResponse;
+import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
@@ -38,12 +38,12 @@ public class LinkService {
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
-        if (linkRepository.findByChatIdAndUrl(chatId, request.link()).isPresent()) {
-            throw new LinkAlreadyExistsException(request.link());
+        if (linkRepository.findByChatIdAndUrl(chatId, request.getLink()).isPresent()) {
+            throw new LinkAlreadyExistsException(request.getLink());
         }
 
         TrackedLink trackedLink = linkCheckerService.prepareNewTrackedLink(
-                idGenerator.incrementAndGet(), request.link(), normalizeTags(request.tags()));
+                idGenerator.incrementAndGet(), request.getLink(), normalizeTags(request.getTags()));
 
         TrackedLink saved = linkRepository.save(chatId, trackedLink);
         linkSubscriptionRepository.addSubscription(saved.getId(), chatId);
@@ -55,8 +55,8 @@ public class LinkService {
         telegramChatService.validateRegistered(chatId);
 
         TrackedLink removed = linkRepository
-                .remove(chatId, request.link())
-                .orElseThrow(() -> new LinkNotFoundException(request.link()));
+                .remove(chatId, request.getLink())
+                .orElseThrow(() -> new LinkNotFoundException(request.getLink()));
 
         linkSubscriptionRepository.removeSubscription(removed.getId(), chatId);
         return toResponse(removed);
@@ -75,6 +75,6 @@ public class LinkService {
     }
 
     private LinkResponse toResponse(TrackedLink trackedLink) {
-        return new LinkResponse(trackedLink.getId(), trackedLink.getUrl(), trackedLink.getTags());
+        return new LinkResponse(trackedLink.getId(), trackedLink.getUrl()).tags(trackedLink.getTags());
     }
 }

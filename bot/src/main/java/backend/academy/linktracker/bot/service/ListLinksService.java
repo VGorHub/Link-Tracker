@@ -3,9 +3,9 @@ package backend.academy.linktracker.bot.service;
 import static backend.academy.linktracker.bot.messages.BotMessages.EMPTY_LIST_RESPONSE;
 import static backend.academy.linktracker.bot.messages.BotMessages.LIST_HEADER;
 
+import backend.academy.linktracker.api.dto.LinkResponse;
+import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.client.ScrapperClient;
-import backend.academy.linktracker.bot.dto.scrapper.LinkResponse;
-import backend.academy.linktracker.bot.dto.scrapper.ListLinksResponse;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
@@ -21,22 +21,20 @@ public class ListLinksService {
         try {
             ListLinksResponse trackedLinks = scrapperClient.getLinks(chatId);
 
-            if (trackedLinks == null
-                    || trackedLinks.links() == null
-                    || trackedLinks.links().isEmpty()) {
+            if (trackedLinks == null || trackedLinks.getLinks().isEmpty()) {
                 return new SendMessage(chatId, EMPTY_LIST_RESPONSE);
             }
 
             StringBuilder response = new StringBuilder(LIST_HEADER);
 
-            for (int i = 0; i < trackedLinks.links().size(); i++) {
-                LinkResponse trackedLink = trackedLinks.links().get(i);
+            for (int i = 0; i < trackedLinks.getLinks().size(); i++) {
+                LinkResponse trackedLink = trackedLinks.getLinks().get(i);
 
-                response.append(i + 1).append(". ").append(trackedLink.url());
+                response.append(i + 1).append(". ").append(trackedLink.getUrl());
 
-                if (trackedLink.tags() != null && !trackedLink.tags().isEmpty()) {
+                if (trackedLink.getTags() != null && !trackedLink.getTags().isEmpty()) {
                     response.append(" [теги: ")
-                            .append(String.join(", ", trackedLink.tags()))
+                            .append(String.join(", ", trackedLink.getTags()))
                             .append("]");
                 }
 
