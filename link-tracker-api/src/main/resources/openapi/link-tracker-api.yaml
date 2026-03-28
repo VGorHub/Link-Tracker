@@ -225,21 +225,15 @@ components:
     ApiErrorResponse:
       type: object
       required:
-        - description
         - code
-        - exceptionName
-        - exceptionMessage
-        - stacktrace
+        - message
       properties:
-        description:
-          type: string
         code:
           type: string
-        exceptionName:
+        message:
           type: string
-        exceptionMessage:
+        details:
           type: string
-        stacktrace:
-          type: array
-          items:
-            type: string
+        timestamp:
+          type: string
+          format: date-time

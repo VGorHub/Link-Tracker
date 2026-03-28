@@ -121,8 +121,8 @@ public class ScrapperClient {
             log.atDebug().setCause(exception).log("Failed to parse scrapper error response body");
         }
 
-        String description = error != null && error.getExceptionMessage() != null
-                ? error.getExceptionMessage()
+        String description = error != null && error.getMessage() != null
+                ? error.getMessage()
                 : "Ошибка при обращении к scrapper";
 
         return new ScrapperClientException(response.getStatusCode().value(), description);
