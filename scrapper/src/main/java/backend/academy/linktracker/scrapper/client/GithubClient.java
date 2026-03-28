@@ -2,7 +2,7 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
-import backend.academy.linktracker.scrapper.service.link.LinkMetadata.GithubCoordinates;
+import backend.academy.linktracker.scrapper.service.link.GithubParsedLink;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatusCode;
@@ -16,10 +16,10 @@ public class GithubClient {
 
     private final RestClient githubRestClient;
 
-    public GithubRepositoryResponse getRepository(GithubCoordinates coordinates) {
+    public GithubRepositoryResponse getRepository(GithubParsedLink parsedLink) {
         GithubRepositoryResponse response = githubRestClient
                 .get()
-                .uri("/repos/{owner}/{repo}", coordinates.owner(), coordinates.repository())
+                .uri("/repos/{owner}/{repo}", parsedLink.owner(), parsedLink.repository())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, httpResponse) -> {
                     throw buildException(httpResponse);
