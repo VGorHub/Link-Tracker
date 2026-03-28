@@ -4,13 +4,12 @@ import backend.academy.linktracker.scrapper.client.GithubClient;
 import backend.academy.linktracker.scrapper.client.StackoverflowClient;
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionItemResponse;
+import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
 import backend.academy.linktracker.scrapper.model.LinkSource;
-import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.service.link.LinkMetadata;
 import backend.academy.linktracker.scrapper.service.link.LinkParserService;
 import java.time.Instant;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,25 +21,25 @@ public class LinkCheckerService {
     private final GithubClient githubClient;
     private final StackoverflowClient stackoverflowClient;
 
-    public TrackedLink prepareNewTrackedLink(long id, String url, List<String> tags) {
+    public Link prepareNewLink(long id, String url) {
         LinkSource source = linkParserService.detectSource(url);
-        return new TrackedLink(id, url, tags, source, null, null);
+        return new Link(id, url, source, null, null);
     }
 
-    public LinkCheckResult check(TrackedLink trackedLink) {
-        LinkMetadata metadata = linkParserService.parse(trackedLink.getUrl());
+    public LinkCheckResult check(Link link) {
+        LinkMetadata metadata = linkParserService.parse(link.getUrl());
 
         return switch (metadata.source()) {
-            case GITHUB -> checkGithub(trackedLink, metadata);
-            case STACKOVERFLOW -> checkStackoverflow(trackedLink, metadata);
+            case GITHUB -> checkGithub(link, metadata);
+            case STACKOVERFLOW -> checkStackoverflow(link, metadata);
         };
     }
 
-    private LinkCheckResult checkGithub(TrackedLink trackedLink, LinkMetadata metadata) {
+    private LinkCheckResult checkGithub(Link link, LinkMetadata metadata) {
         GithubRepositoryResponse response = githubClient.getRepository(metadata.githubCoordinates());
 
         String snapshot = response.updatedAt();
-        boolean updated = isUpdated(trackedLink.getLastSnapshot(), snapshot);
+        boolean updated = isUpdated(link.getLastSnapshot(), snapshot);
 
         String description = updated
                 ? "GitHub repository updated at " + response.updatedAt()
@@ -49,12 +48,12 @@ public class LinkCheckerService {
         return new LinkCheckResult(snapshot, description, updated);
     }
 
-    private LinkCheckResult checkStackoverflow(TrackedLink trackedLink, LinkMetadata metadata) {
+    private LinkCheckResult checkStackoverflow(Link link, LinkMetadata metadata) {
         StackoverflowQuestionItemResponse response =
                 stackoverflowClient.getQuestion(metadata.stackoverflowQuestionId());
 
         String snapshot = String.valueOf(response.lastActivityDate());
-        boolean updated = isUpdated(trackedLink.getLastSnapshot(), snapshot);
+        boolean updated = isUpdated(link.getLastSnapshot(), snapshot);
 
         String description = updated
                 ? "StackOverflow question has new activity at " + Instant.ofEpochSecond(response.lastActivityDate())

@@ -2,8 +2,8 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.model.TrackedLink;
-import backend.academy.linktracker.scrapper.repository.LinkSubscriptionRepository;
+import backend.academy.linktracker.scrapper.model.Link;
+import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,18 +12,17 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LinkUpdateNotificationService {
 
-    private final LinkSubscriptionRepository linkSubscriptionRepository;
+    private final SubscriptionRepository subscriptionRepository;
     private final BotClient botClient;
 
-    public void notifyAboutUpdate(TrackedLink trackedLink, String description) {
-        List<Long> chatIds = linkSubscriptionRepository.findChatIdsByLinkId(trackedLink.getId());
+    public void notifyAboutUpdate(Link link, String description) {
+        List<Long> chatIds = subscriptionRepository.findChatIdsByLinkId(link.getId());
 
         if (chatIds.isEmpty()) {
             return;
         }
 
-        LinkUpdateRequest request =
-                new LinkUpdateRequest(trackedLink.getId(), trackedLink.getUrl(), description, chatIds);
+        LinkUpdateRequest request = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
 
         botClient.sendUpdate(request);
     }
