@@ -19,7 +19,7 @@ public class LinkParserService {
         return findHandler(url).source();
     }
 
-    public LinkMetadata parse(String url) {
+    public ParsedLink parse(String url) {
         return findHandler(url).parse(url);
     }
 

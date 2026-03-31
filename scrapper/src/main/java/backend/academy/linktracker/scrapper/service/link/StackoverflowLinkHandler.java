@@ -27,7 +27,7 @@ public class StackoverflowLinkHandler implements LinkHandler {
     }
 
     @Override
-    public LinkMetadata parse(String url) {
+    public ParsedLink parse(String url) {
         URI uri = URI.create(url);
 
         if (!supports(uri)) {
@@ -42,7 +42,7 @@ public class StackoverflowLinkHandler implements LinkHandler {
 
         try {
             long questionId = Long.parseLong(segments.get(1));
-            return LinkMetadata.stackoverflow(questionId);
+            return new StackoverflowParsedLink(questionId);
         } catch (NumberFormatException _) {
             throw new UnsupportedLinkException(url);
         }

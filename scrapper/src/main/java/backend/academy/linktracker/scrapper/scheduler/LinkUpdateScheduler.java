@@ -1,8 +1,8 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
+import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
-import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.LinkCheckerService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateNotificationService;
@@ -23,18 +23,18 @@ public class LinkUpdateScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval:60000}")
     public void checkUpdates() {
-        for (TrackedLink trackedLink : linkRepository.findAll()) {
+        for (Link link : linkRepository.findAll()) {
             try {
-                processLink(trackedLink);
+                processLink(link);
             } catch (ExternalClientException exception) {
                 log.atWarn()
-                        .addKeyValue("linkId", trackedLink.getId())
-                        .addKeyValue("url", trackedLink.getUrl())
+                        .addKeyValue("linkId", link.getId())
+                        .addKeyValue("url", link.getUrl())
                         .log("Failed to check external link: {}", exception.getMessage());
             } catch (Exception exception) {
                 log.atError()
-                        .addKeyValue("linkId", trackedLink.getId())
-                        .addKeyValue("url", trackedLink.getUrl())
+                        .addKeyValue("linkId", link.getId())
+                        .addKeyValue("url", link.getUrl())
                         .setCause(exception)
                         .log("Unexpected error during link checking");
             }
@@ -43,19 +43,19 @@ public class LinkUpdateScheduler {
         log.info("Link update scheduler iteration finished");
     }
 
-    private void processLink(TrackedLink trackedLink) {
-        LinkCheckResult result = linkCheckerService.check(trackedLink);
+    private void processLink(Link link) {
+        LinkCheckResult result = linkCheckerService.check(link);
 
-        trackedLink.setLastCheckedAt(Instant.now());
+        link.setLastCheckedAt(Instant.now());
 
         if (result.snapshot() != null && !result.snapshot().isBlank()) {
-            trackedLink.setLastSnapshot(result.snapshot());
+            link.setLastSnapshot(result.snapshot());
         }
 
-        linkRepository.update(trackedLink);
+        linkRepository.save(link);
 
         if (result.updated()) {
-            linkUpdateNotificationService.notifyAboutUpdate(trackedLink, result.description());
+            linkUpdateNotificationService.notifyAboutUpdate(link, result.description());
         }
     }
 }

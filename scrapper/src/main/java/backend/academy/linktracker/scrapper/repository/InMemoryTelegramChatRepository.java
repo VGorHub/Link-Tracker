@@ -1,26 +1,34 @@
 package backend.academy.linktracker.scrapper.repository;
 
-import java.util.Set;
+import backend.academy.linktracker.scrapper.model.TelegramChat;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class InMemoryTelegramChatRepository implements TelegramChatRepository {
 
-    private final Set<Long> chatIds = ConcurrentHashMap.newKeySet();
+    private final Map<Long, TelegramChat> chats = new ConcurrentHashMap<>();
 
     @Override
-    public void save(long chatId) {
-        chatIds.add(chatId);
+    public TelegramChat save(TelegramChat telegramChat) {
+        chats.put(telegramChat.getId(), telegramChat);
+        return telegramChat;
     }
 
     @Override
-    public void delete(long chatId) {
-        chatIds.remove(chatId);
+    public void deleteById(long chatId) {
+        chats.remove(chatId);
     }
 
     @Override
-    public boolean exists(long chatId) {
-        return chatIds.contains(chatId);
+    public boolean existsById(long chatId) {
+        return chats.containsKey(chatId);
+    }
+
+    @Override
+    public Optional<TelegramChat> findById(long chatId) {
+        return Optional.ofNullable(chats.get(chatId));
     }
 }

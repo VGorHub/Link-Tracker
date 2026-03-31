@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.client;
 
-import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.exception.BotClientException;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +29,13 @@ public class BotClient {
                 .toBodilessEntity();
 
         log.atInfo()
-                .addKeyValue("linkId", request.id())
-                .addKeyValue("url", request.url())
+                .addKeyValue("linkId", request.getId())
+                .addKeyValue("url", request.getUrl())
                 .addKeyValue(
                         "chatCount",
-                        request.tgChatIds() == null ? 0 : request.tgChatIds().size())
+                        request.getTgChatIds() == null
+                                ? 0
+                                : request.getTgChatIds().size())
                 .log("Update sent to bot");
     }
 

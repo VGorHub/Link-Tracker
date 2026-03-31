@@ -1,77 +1,42 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.client.GithubClient;
-import backend.academy.linktracker.scrapper.client.StackoverflowClient;
-import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
-import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionItemResponse;
+import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
 import backend.academy.linktracker.scrapper.model.LinkSource;
-import backend.academy.linktracker.scrapper.model.TrackedLink;
-import backend.academy.linktracker.scrapper.service.link.LinkMetadata;
+import backend.academy.linktracker.scrapper.service.checker.LinkSourceChecker;
 import backend.academy.linktracker.scrapper.service.link.LinkParserService;
-import java.time.Instant;
+import backend.academy.linktracker.scrapper.service.link.ParsedLink;
+import java.util.EnumMap;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class LinkCheckerService {
 
     private final LinkParserService linkParserService;
-    private final GithubClient githubClient;
-    private final StackoverflowClient stackoverflowClient;
+    private final Map<LinkSource, LinkSourceChecker> checkersBySource;
 
-    public TrackedLink prepareNewTrackedLink(long id, String url, List<String> tags) {
+    public LinkCheckerService(LinkParserService linkParserService, List<LinkSourceChecker> checkers) {
+        this.linkParserService = linkParserService;
+        this.checkersBySource = new EnumMap<>(LinkSource.class);
+        for (LinkSourceChecker checker : checkers) {
+            checkersBySource.put(checker.source(), checker);
+        }
+    }
+
+    public Link prepareNewLink(long id, String url) {
         LinkSource source = linkParserService.detectSource(url);
-        return new TrackedLink(id, url, tags, source, null, null);
+        return new Link(id, url, source, null, null);
     }
 
-    public LinkCheckResult check(TrackedLink trackedLink) {
-        LinkMetadata metadata = linkParserService.parse(trackedLink.getUrl());
-
-        return switch (metadata.source()) {
-            case GITHUB -> checkGithub(trackedLink, metadata);
-            case STACKOVERFLOW -> checkStackoverflow(trackedLink, metadata);
-        };
-    }
-
-    private LinkCheckResult checkGithub(TrackedLink trackedLink, LinkMetadata metadata) {
-        GithubRepositoryResponse response = githubClient.getRepository(metadata.githubCoordinates());
-
-        String snapshot = response.updatedAt();
-        boolean updated = isUpdated(trackedLink.getLastSnapshot(), snapshot);
-
-        String description = updated
-                ? "GitHub repository updated at " + response.updatedAt()
-                : "Изменений в GitHub repository не найдено.";
-
-        return new LinkCheckResult(snapshot, description, updated);
-    }
-
-    private LinkCheckResult checkStackoverflow(TrackedLink trackedLink, LinkMetadata metadata) {
-        StackoverflowQuestionItemResponse response =
-                stackoverflowClient.getQuestion(metadata.stackoverflowQuestionId());
-
-        String snapshot = String.valueOf(response.lastActivityDate());
-        boolean updated = isUpdated(trackedLink.getLastSnapshot(), snapshot);
-
-        String description = updated
-                ? "StackOverflow question has new activity at " + Instant.ofEpochSecond(response.lastActivityDate())
-                : "Изменений в StackOverflow question не найдено.";
-
-        return new LinkCheckResult(snapshot, description, updated);
-    }
-
-    private boolean isUpdated(String previousSnapshot, String currentSnapshot) {
-        if (currentSnapshot == null || currentSnapshot.isBlank()) {
-            return false;
+    public LinkCheckResult check(Link link) {
+        ParsedLink parsedLink = linkParserService.parse(link.getUrl());
+        LinkSourceChecker checker = checkersBySource.get(parsedLink.source());
+        if (checker == null) {
+            throw new IllegalStateException("No checker registered for source: " + parsedLink.source());
         }
 
-        if (previousSnapshot == null || previousSnapshot.isBlank()) {
-            return false;
-        }
-
-        return !previousSnapshot.equals(currentSnapshot);
+        return checker.check(link.getLastSnapshot(), parsedLink);
     }
 }

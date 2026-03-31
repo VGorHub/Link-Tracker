@@ -25,7 +25,7 @@ public class GithubLinkHandler implements LinkHandler {
     }
 
     @Override
-    public LinkMetadata parse(String url) {
+    public ParsedLink parse(String url) {
         URI uri = URI.create(url);
 
         if (!supports(uri)) {
@@ -37,7 +37,7 @@ public class GithubLinkHandler implements LinkHandler {
             throw new UnsupportedLinkException(url);
         }
 
-        return LinkMetadata.github(segments.get(0), segments.get(1));
+        return new GithubParsedLink(segments.get(0), segments.get(1));
     }
 
     private List<String> extractPathSegments(URI uri) {

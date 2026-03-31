@@ -1,14 +1,16 @@
 package backend.academy.linktracker.scrapper.exception;
 
-import backend.academy.linktracker.scrapper.dto.ApiErrorResponse;
+import backend.academy.linktracker.api.dto.ApiErrorResponse;
 import jakarta.validation.ConstraintViolationException;
-import java.util.List;
+import java.time.OffsetDateTime;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -59,21 +61,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception exception) {
-        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, exception);
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервиса.", exception);
     }
 
     private ResponseEntity<ApiErrorResponse> buildResponse(HttpStatus status, Exception exception) {
-        ApiErrorResponse body = new ApiErrorResponse(
-                status.getReasonPhrase(),
-                String.valueOf(status.value()),
-                exception.getClass().getSimpleName(),
-                exception.getMessage(),
-                buildStacktrace(exception));
-
-        return ResponseEntity.status(status).body(body);
+        return buildResponse(status, exception.getMessage(), exception);
     }
 
-    private List<String> buildStacktrace(Exception exception) {
-        return List.of(exception.toString());
+    private ResponseEntity<ApiErrorResponse> buildResponse(HttpStatus status, String message, Exception exception) {
+        log.atError()
+                .setMessage("HTTP request failed")
+                .addKeyValue("status", status.value())
+                .addKeyValue("error", status.getReasonPhrase())
+                .setCause(exception)
+                .log();
+
+        ApiErrorResponse body = new ApiErrorResponse(String.valueOf(status.value()), message)
+                .details(status.getReasonPhrase())
+                .timestamp(OffsetDateTime.now());
+
+        return ResponseEntity.status(status).body(body);
     }
 }

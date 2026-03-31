@@ -8,5 +8,5 @@ public interface LinkHandler {
 
     LinkSource source();
 
-    LinkMetadata parse(String url);
+    ParsedLink parse(String url);
 }

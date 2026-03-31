@@ -1,10 +1,15 @@
 package backend.academy.linktracker.scrapper.repository;
 
+import backend.academy.linktracker.scrapper.model.TelegramChat;
+import java.util.Optional;
+
 public interface TelegramChatRepository {
 
-    void save(long chatId);
+    TelegramChat save(TelegramChat telegramChat);
 
-    void delete(long chatId);
+    void deleteById(long chatId);
 
-    boolean exists(long chatId);
+    boolean existsById(long chatId);
+
+    Optional<TelegramChat> findById(long chatId);
 }

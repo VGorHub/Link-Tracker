@@ -1,22 +1,18 @@
 package backend.academy.linktracker.scrapper.repository;
 
-import backend.academy.linktracker.scrapper.model.TrackedLink;
+import backend.academy.linktracker.scrapper.model.Link;
 import java.util.List;
 import java.util.Optional;
 
 public interface LinkRepository {
 
-    List<TrackedLink> findAll();
+    List<Link> findAll();
 
-    List<TrackedLink> findAllByChatId(long chatId);
+    Optional<Link> findById(long linkId);
 
-    Optional<TrackedLink> findByChatIdAndUrl(long chatId, String url);
+    Optional<Link> findByUrl(String url);
 
-    TrackedLink save(long chatId, TrackedLink trackedLink);
+    Link save(Link link);
 
-    Optional<TrackedLink> remove(long chatId, String url);
-
-    void update(TrackedLink trackedLink);
-
-    void deleteAllByChatId(long chatId);
+    void deleteById(long linkId);
 }
