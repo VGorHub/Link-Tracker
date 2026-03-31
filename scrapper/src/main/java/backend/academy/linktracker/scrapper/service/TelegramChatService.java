@@ -2,12 +2,15 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyRegisteredException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
+import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,16 +28,20 @@ public class TelegramChatService {
         telegramChatRepository.save(new TelegramChat(chatId));
     }
 
+    @Transactional
     public void delete(long chatId) {
         if (!telegramChatRepository.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);
         }
 
+        List<Long> affectedLinkIds = subscriptionRepository.findAllByChatId(chatId).stream()
+                .map(Subscription::getLinkId)
+                .distinct()
+                .toList();
         subscriptionRepository.deleteAllByChatId(chatId);
-        linkRepository.findAll().stream()
-                .filter(link ->
-                        subscriptionRepository.findAllByLinkId(link.getId()).isEmpty())
-                .forEach(link -> linkRepository.deleteById(link.getId()));
+        affectedLinkIds.stream()
+                .filter(linkId -> subscriptionRepository.findAllByLinkId(linkId).isEmpty())
+                .forEach(linkRepository::deleteById);
         telegramChatRepository.deleteById(chatId);
     }
 

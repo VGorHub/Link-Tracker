@@ -4,8 +4,19 @@ server:
 spring:
   application:
     name: scrapper
+  datasource:
+    url: ${SCRAPPER_DATASOURCE_URL:jdbc:postgresql://localhost:5432/link_tracker}
+    username: ${SCRAPPER_DATASOURCE_USERNAME:postgres}
+    password: ${SCRAPPER_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  jpa:
+    open-in-view: false
 
 app:
+  database:
+    access-type: ${SCRAPPER_DATABASE_ACCESS_TYPE:SQL}
   bot:
     base-url: http://localhost:8080
     connect-timeout: 3s

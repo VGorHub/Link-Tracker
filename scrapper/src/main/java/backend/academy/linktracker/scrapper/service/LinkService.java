@@ -11,9 +11,9 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +23,6 @@ public class LinkService {
     private final LinkRepository linkRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final LinkCheckerService linkCheckerService;
-
-    private final AtomicLong idGenerator = new AtomicLong(0);
 
     public ListLinksResponse getAllLinks(long chatId) {
         return getAllLinks(chatId, null);
@@ -41,20 +39,17 @@ public class LinkService {
         return new ListLinksResponse(links, links.size());
     }
 
+    @Transactional
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
         Link link = linkRepository.findByUrl(request.getLink()).orElse(null);
-
-        if (link != null
-                && subscriptionRepository
-                        .findByChatIdAndLinkId(chatId, link.getId())
-                        .isPresent()) {
+        if (hasSubscription(chatId, link)) {
             throw new LinkAlreadyExistsException(request.getLink());
         }
 
         if (link == null) {
-            link = linkCheckerService.prepareNewLink(idGenerator.incrementAndGet(), request.getLink());
+            link = linkCheckerService.prepareNewLink(request.getLink());
             link = linkRepository.save(link);
         }
 
@@ -64,6 +59,7 @@ public class LinkService {
         return toResponse(subscription);
     }
 
+    @Transactional
     public LinkResponse removeLink(long chatId, RemoveLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
@@ -84,7 +80,7 @@ public class LinkService {
     }
 
     private List<String> normalizeTags(List<String> tags) {
-        if (tags == null) {
+        if (tags == null || tags.isEmpty()) {
             return List.of();
         }
 
@@ -114,5 +110,10 @@ public class LinkService {
         }
 
         return subscription.getTags() != null && subscription.getTags().contains(tag.trim());
+    }
+
+    private boolean hasSubscription(long chatId, Link link) {
+        return link != null
+                && subscriptionRepository.findByChatIdAndLinkId(chatId, link.getId()).isPresent();
     }
 }
