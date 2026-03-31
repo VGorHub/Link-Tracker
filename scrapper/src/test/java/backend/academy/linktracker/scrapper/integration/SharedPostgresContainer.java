@@ -6,7 +6,8 @@ import org.testcontainers.utility.DockerImageName;
 
 public final class SharedPostgresContainer {
 
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine"));
+    private static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine"));
 
     static {
         POSTGRES.start();

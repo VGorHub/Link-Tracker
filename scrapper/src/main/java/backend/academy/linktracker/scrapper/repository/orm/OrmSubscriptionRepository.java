@@ -44,7 +44,8 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     public Optional<Subscription> findByChatIdAndLinkId(long chatId, long linkId) {
-        return subscriptionJpaRepository.findByChatTelegramChatIdAndLinkId(chatId, linkId)
+        return subscriptionJpaRepository
+                .findByChatTelegramChatIdAndLinkId(chatId, linkId)
                 .map(OrmRepositoryMapper::toDomain);
     }
 

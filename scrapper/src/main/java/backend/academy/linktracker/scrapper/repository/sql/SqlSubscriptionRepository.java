@@ -20,15 +20,12 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     public Subscription save(Subscription subscription) {
-        Long subscriptionId = jdbcTemplate.queryForObject(
-                """
+        Long subscriptionId =
+                jdbcTemplate.queryForObject("""
                 insert into subscription (chat_id, link_id)
                 values ((select id from telegram_chat where telegram_chat_id = ?), ?)
                 returning id
-                """,
-                Long.class,
-                subscription.getChatId(),
-                subscription.getLinkId());
+                """, Long.class, subscription.getChatId(), subscription.getLinkId());
         if (subscriptionId == null) {
             throw new IllegalStateException("Failed to generate subscription id");
         }
@@ -39,8 +36,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
     @Override
     public Optional<Subscription> findByChatIdAndLinkId(long chatId, long linkId) {
         return jdbcTemplate
-                .query(
-                        """
+                .query("""
                         select tc.telegram_chat_id,
                                s.link_id,
                                array_remove(array_agg(st.tag order by st.tag), null) as tags
@@ -49,18 +45,14 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                         left join subscription_tag st on st.subscription_id = s.id
                         where tc.telegram_chat_id = ? and s.link_id = ?
                         group by s.id, tc.telegram_chat_id, s.link_id
-                        """,
-                        (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs),
-                        chatId,
-                        linkId)
+                        """, (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs), chatId, linkId)
                 .stream()
                 .findFirst();
     }
 
     @Override
     public List<Subscription> findAllByChatId(long chatId) {
-        return jdbcTemplate.query(
-                """
+        return jdbcTemplate.query("""
                 select tc.telegram_chat_id,
                        s.link_id,
                        array_remove(array_agg(st.tag order by st.tag), null) as tags
@@ -70,15 +62,12 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 where tc.telegram_chat_id = ?
                 group by s.id, tc.telegram_chat_id, s.link_id
                 order by s.id
-                """,
-                (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs),
-                chatId);
+                """, (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs), chatId);
     }
 
     @Override
     public List<Subscription> findAllByLinkId(long linkId) {
-        return jdbcTemplate.query(
-                """
+        return jdbcTemplate.query("""
                 select tc.telegram_chat_id,
                        s.link_id,
                        array_remove(array_agg(st.tag order by st.tag), null) as tags
@@ -88,9 +77,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 where s.link_id = ?
                 group by s.id, tc.telegram_chat_id, s.link_id
                 order by s.id
-                """,
-                (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs),
-                linkId);
+                """, (rs, rowNum) -> SqlRepositorySupport.mapSubscription(rs), linkId);
     }
 
     @Override
@@ -106,24 +93,19 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     public void deleteByChatIdAndLinkId(long chatId, long linkId) {
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("""
                 delete from subscription
                 where chat_id = (select id from telegram_chat where telegram_chat_id = ?)
                   and link_id = ?
-                """,
-                chatId,
-                linkId);
+                """, chatId, linkId);
     }
 
     @Override
     public void deleteAllByChatId(long chatId) {
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("""
                 delete from subscription
                 where chat_id = (select id from telegram_chat where telegram_chat_id = ?)
-                """,
-                chatId);
+                """, chatId);
     }
 
     @Override

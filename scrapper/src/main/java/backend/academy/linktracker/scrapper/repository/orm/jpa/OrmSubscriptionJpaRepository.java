@@ -18,7 +18,8 @@ public interface OrmSubscriptionJpaRepository extends JpaRepository<OrmSubscript
     @EntityGraph(attributePaths = {"chat", "link", "tags"})
     List<OrmSubscriptionEntity> findAllByLinkIdOrderById(long linkId);
 
-    @Query("select s.chat.telegramChatId from OrmSubscriptionEntity s where s.link.id = :linkId order by s.chat.telegramChatId")
+    @Query(
+            "select s.chat.telegramChatId from OrmSubscriptionEntity s where s.link.id = :linkId order by s.chat.telegramChatId")
     List<Long> findChatIdsByLinkId(long linkId);
 
     void deleteByChatTelegramChatIdAndLinkId(long telegramChatId, long linkId);

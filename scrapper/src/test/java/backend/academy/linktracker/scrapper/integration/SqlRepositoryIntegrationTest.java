@@ -42,8 +42,11 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
         assertTrue(telegramChatRepository.findById(123L).isPresent());
         assertTrue(linkRepository.findByUrl("https://github.com/test/repo").isPresent());
-        assertTrue(subscriptionRepository.findByChatIdAndLinkId(123L, link.getId()).isPresent());
-        assertEquals(List.of("backend", "java"), subscription.getTags().stream().sorted().toList());
+        assertTrue(
+                subscriptionRepository.findByChatIdAndLinkId(123L, link.getId()).isPresent());
+        assertEquals(
+                List.of("backend", "java"),
+                subscription.getTags().stream().sorted().toList());
         assertEquals(1L, countRows("telegram_chat"));
         assertEquals(1L, countRows("link"));
         assertEquals(1L, countRows("subscription"));
@@ -53,12 +56,14 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldRemoveSubscriptionAndCascadeDeleteTags() {
         telegramChatRepository.save(new TelegramChat(123L));
-        Link link = linkRepository.save(new Link(0L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null));
+        Link link = linkRepository.save(
+                new Link(0L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null));
         subscriptionRepository.save(new Subscription(123L, link.getId(), List.of("orm", "sql")));
 
         subscriptionRepository.deleteByChatIdAndLinkId(123L, link.getId());
 
-        assertTrue(subscriptionRepository.findByChatIdAndLinkId(123L, link.getId()).isEmpty());
+        assertTrue(
+                subscriptionRepository.findByChatIdAndLinkId(123L, link.getId()).isEmpty());
         assertEquals(0L, countRows("subscription"));
         assertEquals(0L, countRows("subscription_tag"));
     }
@@ -66,7 +71,8 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldFailOnDuplicateLinkAndDuplicateSubscription() {
         telegramChatRepository.save(new TelegramChat(123L));
-        Link link = linkRepository.save(new Link(0L, "https://github.com/test/duplicate", LinkSource.GITHUB, null, null));
+        Link link =
+                linkRepository.save(new Link(0L, "https://github.com/test/duplicate", LinkSource.GITHUB, null, null));
         subscriptionRepository.save(new Subscription(123L, link.getId(), List.of("java")));
         Link duplicateLink = new Link(0L, "https://github.com/test/duplicate", LinkSource.GITHUB, null, null);
         Subscription duplicateSubscription = new Subscription(123L, link.getId(), List.of("java"));

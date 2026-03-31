@@ -18,7 +18,8 @@ abstract class AbstractPostgresIntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbcTemplate.execute("truncate table subscription_tag, subscription, telegram_chat, link restart identity cascade");
+        jdbcTemplate.execute(
+                "truncate table subscription_tag, subscription, telegram_chat, link restart identity cascade");
     }
 
     protected long countRows(String tableName) {

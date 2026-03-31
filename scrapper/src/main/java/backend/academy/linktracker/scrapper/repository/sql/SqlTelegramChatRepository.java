@@ -31,9 +31,7 @@ public class SqlTelegramChatRepository implements TelegramChatRepository {
     @Override
     public boolean existsById(long chatId) {
         Boolean exists = jdbcTemplate.queryForObject(
-                "select exists(select 1 from telegram_chat where telegram_chat_id = ?)",
-                Boolean.class,
-                chatId);
+                "select exists(select 1 from telegram_chat where telegram_chat_id = ?)", Boolean.class, chatId);
         return Boolean.TRUE.equals(exists);
     }
 

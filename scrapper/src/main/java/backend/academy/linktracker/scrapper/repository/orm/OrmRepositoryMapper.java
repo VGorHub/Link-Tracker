@@ -29,7 +29,8 @@ final class OrmRepositoryMapper {
 
     static Subscription toDomain(OrmSubscriptionEntity entity) {
         List<String> tags = entity.getTags().stream().sorted().toList();
-        return new Subscription(entity.getChat().getTelegramChatId(), entity.getLink().getId(), tags);
+        return new Subscription(
+                entity.getChat().getTelegramChatId(), entity.getLink().getId(), tags);
     }
 
     static OrmTelegramChatEntity toEntity(TelegramChat chat) {
@@ -46,6 +47,8 @@ final class OrmRepositoryMapper {
     }
 
     static void updateTags(OrmSubscriptionEntity entity, Subscription subscription) {
-        entity.setTags(new LinkedHashSet<>(subscription.getTags().stream().sorted(Comparator.naturalOrder()).toList()));
+        entity.setTags(new LinkedHashSet<>(subscription.getTags().stream()
+                .sorted(Comparator.naturalOrder())
+                .toList()));
     }
 }

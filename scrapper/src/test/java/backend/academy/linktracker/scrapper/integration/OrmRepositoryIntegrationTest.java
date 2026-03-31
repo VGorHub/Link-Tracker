@@ -35,15 +35,19 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldStoreChatLinkSubscriptionAndTagsInDatabase() {
         TelegramChat chat = telegramChatRepository.save(new TelegramChat(456L));
-        Link link = linkRepository.save(new Link(0L, "https://github.com/test/orm-repo", LinkSource.GITHUB, null, null));
+        Link link =
+                linkRepository.save(new Link(0L, "https://github.com/test/orm-repo", LinkSource.GITHUB, null, null));
 
         Subscription subscription =
                 subscriptionRepository.save(new Subscription(chat.getId(), link.getId(), List.of("jpa", "hibernate")));
 
         assertTrue(telegramChatRepository.findById(456L).isPresent());
         assertTrue(linkRepository.findByUrl("https://github.com/test/orm-repo").isPresent());
-        assertTrue(subscriptionRepository.findByChatIdAndLinkId(456L, link.getId()).isPresent());
-        assertEquals(List.of("hibernate", "jpa"), subscription.getTags().stream().sorted().toList());
+        assertTrue(
+                subscriptionRepository.findByChatIdAndLinkId(456L, link.getId()).isPresent());
+        assertEquals(
+                List.of("hibernate", "jpa"),
+                subscription.getTags().stream().sorted().toList());
         assertEquals(1L, countRows("telegram_chat"));
         assertEquals(1L, countRows("link"));
         assertEquals(1L, countRows("subscription"));
@@ -53,12 +57,14 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldRemoveSubscriptionAndCascadeDeleteTags() {
         telegramChatRepository.save(new TelegramChat(456L));
-        Link link = linkRepository.save(new Link(0L, "https://stackoverflow.com/questions/456", LinkSource.STACKOVERFLOW, null, null));
+        Link link = linkRepository.save(
+                new Link(0L, "https://stackoverflow.com/questions/456", LinkSource.STACKOVERFLOW, null, null));
         subscriptionRepository.save(new Subscription(456L, link.getId(), List.of("jpa", "tags")));
 
         subscriptionRepository.deleteByChatIdAndLinkId(456L, link.getId());
 
-        assertTrue(subscriptionRepository.findByChatIdAndLinkId(456L, link.getId()).isEmpty());
+        assertTrue(
+                subscriptionRepository.findByChatIdAndLinkId(456L, link.getId()).isEmpty());
         assertEquals(0L, countRows("subscription"));
         assertEquals(0L, countRows("subscription_tag"));
     }
@@ -66,7 +72,8 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldFailOnDuplicateLinkAndDuplicateSubscription() {
         telegramChatRepository.save(new TelegramChat(456L));
-        Link link = linkRepository.save(new Link(0L, "https://github.com/test/orm-duplicate", LinkSource.GITHUB, null, null));
+        Link link = linkRepository.save(
+                new Link(0L, "https://github.com/test/orm-duplicate", LinkSource.GITHUB, null, null));
         subscriptionRepository.save(new Subscription(456L, link.getId(), List.of("orm")));
         Link duplicateLink = new Link(0L, "https://github.com/test/orm-duplicate", LinkSource.GITHUB, null, null);
         Subscription duplicateSubscription = new Subscription(456L, link.getId(), List.of("orm"));

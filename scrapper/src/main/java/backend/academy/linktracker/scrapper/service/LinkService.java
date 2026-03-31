@@ -114,6 +114,8 @@ public class LinkService {
 
     private boolean hasSubscription(long chatId, Link link) {
         return link != null
-                && subscriptionRepository.findByChatIdAndLinkId(chatId, link.getId()).isPresent();
+                && subscriptionRepository
+                        .findByChatIdAndLinkId(chatId, link.getId())
+                        .isPresent();
     }
 }
