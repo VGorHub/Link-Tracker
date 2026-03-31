@@ -29,20 +29,20 @@ class LinkCheckerServiceTest {
 
     @Test
     void shouldPrepareNewLinkWithDetectedSource() {
-        when(linkParserService.detectSource("https://github.com/openai/openai-java")).thenReturn(LinkSource.GITHUB);
+        when(linkParserService.detectSource("https://github.com/test-owner/test-repo")).thenReturn(LinkSource.GITHUB);
         LinkCheckerService service = new LinkCheckerService(linkParserService, List.of());
 
-        Link link = service.prepareNewLink(7L, "https://github.com/openai/openai-java");
+        Link link = service.prepareNewLink(7L, "https://github.com/test-owner/test-repo");
 
         assertEquals(7L, link.getId());
-        assertEquals("https://github.com/openai/openai-java", link.getUrl());
+        assertEquals("https://github.com/test-owner/test-repo", link.getUrl());
         assertEquals(LinkSource.GITHUB, link.getSource());
     }
 
     @Test
     void shouldDelegateCheckToCheckerForParsedSource() {
-        GithubParsedLink parsedLink = new GithubParsedLink("openai", "openai-java");
-        Link link = new Link(1L, "https://github.com/openai/openai-java", LinkSource.GITHUB, "snapshot-1", null);
+        GithubParsedLink parsedLink = new GithubParsedLink("test-owner", "test-repo");
+        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, "snapshot-1", null);
         LinkCheckResult expectedResult = new LinkCheckResult("snapshot-2", "updated", true);
         when(githubChecker.source()).thenReturn(LinkSource.GITHUB);
         when(linkParserService.parse(link.getUrl())).thenReturn(parsedLink);

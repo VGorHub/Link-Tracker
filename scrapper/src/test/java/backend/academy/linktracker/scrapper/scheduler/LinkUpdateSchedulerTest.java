@@ -38,7 +38,7 @@ class LinkUpdateSchedulerTest {
 
     @Test
     void shouldSaveUpdatedSnapshotAndNotify() {
-        Link link = new Link(1L, "https://github.com/openai/openai-java", LinkSource.GITHUB, "old", null);
+        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, "old", null);
         when(linkRepository.findAll()).thenReturn(List.of(link));
         when(linkCheckerService.check(link)).thenReturn(new LinkCheckResult("new", "updated", true));
 
@@ -53,7 +53,7 @@ class LinkUpdateSchedulerTest {
 
     @Test
     void shouldSkipNotificationOnExternalClientException() {
-        Link link = new Link(1L, "https://github.com/openai/openai-java", LinkSource.GITHUB, "old", null);
+        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, "old", null);
         when(linkRepository.findAll()).thenReturn(List.of(link));
         when(linkCheckerService.check(link)).thenThrow(new ExternalClientException("boom"));
 

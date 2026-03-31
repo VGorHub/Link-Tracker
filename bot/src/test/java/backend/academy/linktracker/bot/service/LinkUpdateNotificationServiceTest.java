@@ -33,7 +33,7 @@ class LinkUpdateNotificationServiceTest {
 
     @Test
     void shouldSkipEmptyRequest() {
-        LinkUpdateRequest request = new LinkUpdateRequest(1L, "https://github.com/openai/openai-java", "updated", null);
+        LinkUpdateRequest request = new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", null);
 
         service.notifyChats(request);
 
@@ -42,10 +42,10 @@ class LinkUpdateNotificationServiceTest {
 
     @Test
     void shouldSendNotificationToNonNullChatsAndUseDefaultDescription() {
-        LinkUpdateRequest request = new LinkUpdateRequest(1L, "https://github.com/openai/openai-java", "   ", null)
+        LinkUpdateRequest request = new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "   ", null)
                 .tgChatIds(Arrays.asList(10L, null, 20L));
         String expectedMessage = LINK_UPDATE_TEMPLATE.formatted(
-                "https://github.com/openai/openai-java", LINK_UPDATE_DEFAULT_DESCRIPTION);
+                "https://github.com/test-owner/test-repo", LINK_UPDATE_DEFAULT_DESCRIPTION);
 
         service.notifyChats(request);
 

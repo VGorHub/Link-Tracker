@@ -32,7 +32,7 @@ class ListLinksServiceTest {
         when(scrapperClient.getLinks(chatId))
                 .thenReturn(new ListLinksResponse(
                         List.of(
-                                new LinkResponse(1L, "https://github.com/openai/openai-java").tags(List.of("java", "sdk")),
+                                new LinkResponse(1L, "https://github.com/test-owner/test-repo").tags(List.of("java", "sdk")),
                                 new LinkResponse(2L, "https://stackoverflow.com/questions/1").tags(List.of())),
                         2));
 
@@ -40,7 +40,7 @@ class ListLinksServiceTest {
 
         assertEquals(chatId, result.getChatId());
         assertTrue(result.getText().startsWith("Отслеживаемые ссылки:"));
-        assertTrue(result.getText().contains("https://github.com/openai/openai-java"));
+        assertTrue(result.getText().contains("https://github.com/test-owner/test-repo"));
         assertTrue(result.getText().contains("[теги: java, sdk]"));
         assertTrue(result.getText().contains("https://stackoverflow.com/questions/1"));
     }

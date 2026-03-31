@@ -45,7 +45,7 @@ class DialogMessageServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"abc", "ftp://example.com/file", "https://", "github.com/openai/openai-java"})
+    @ValueSource(strings = {"abc", "ftp://example.com/file", "https://", "github.com/test-owner/test-repo"})
     void shouldRejectInvalidTrackLink(String invalidLink) {
         InMemoryDialogSessionRepository repository = new InMemoryDialogSessionRepository();
         repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_LINK, null));
@@ -63,19 +63,19 @@ class DialogMessageServiceTest {
         repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_LINK, null));
         DialogMessageService service = new DialogMessageService(repository, scrapperClient);
 
-        SendMessage result = service.handle(1L, "https://github.com/openai/openai-java");
+        SendMessage result = service.handle(1L, "https://github.com/test-owner/test-repo");
 
         assertEquals(TRACK_TAGS_REQUEST, result.getText());
         DialogSession session = repository.findByChatId(1L).orElseThrow();
         assertEquals(DialogState.WAITING_TRACK_TAGS, session.getState());
-        assertEquals("https://github.com/openai/openai-java", session.getPendingLink());
+        assertEquals("https://github.com/test-owner/test-repo", session.getPendingLink());
         verifyNoInteractions(scrapperClient);
     }
 
     @Test
     void shouldTrackLinkWithParsedTagsAndDeleteSession() {
         InMemoryDialogSessionRepository repository = new InMemoryDialogSessionRepository();
-        repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/openai/openai-java"));
+        repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/test-owner/test-repo"));
         DialogMessageService service = new DialogMessageService(repository, scrapperClient);
         when(scrapperClient.addLink(eq(1L), any(AddLinkRequest.class)))
                 .thenAnswer(invocation -> {
@@ -89,7 +89,7 @@ class DialogMessageServiceTest {
         verify(scrapperClient).addLink(eq(1L), requestCaptor.capture());
         assertEquals(LINK_TRACKED_RESPONSE, result.getText());
         assertFalse(repository.existsByChatId(1L));
-        assertEquals("https://github.com/openai/openai-java", requestCaptor.getValue().getLink());
+        assertEquals("https://github.com/test-owner/test-repo", requestCaptor.getValue().getLink());
         assertEquals(List.of("java", "sdk"), requestCaptor.getValue().getTags());
     }
 }

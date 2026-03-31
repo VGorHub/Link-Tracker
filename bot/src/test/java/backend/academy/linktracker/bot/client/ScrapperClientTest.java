@@ -52,12 +52,12 @@ class ScrapperClientTest {
         server.expect(requestTo("http://localhost/links"))
                 .andExpect(method(GET))
                 .andExpect(header("Tg-Chat-Id", "1"))
-                .andRespond(withSuccess("{\"links\":[{\"id\":1,\"url\":\"https://github.com/openai/openai-java\",\"tags\":[]}],\"size\":1}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[]}],\"size\":1}", MediaType.APPLICATION_JSON));
 
         ListLinksResponse response = client.getLinks(1L);
 
         assertEquals(1, response.getSize());
-        assertEquals("https://github.com/openai/openai-java", response.getLinks().getFirst().getUrl());
+        assertEquals("https://github.com/test-owner/test-repo", response.getLinks().getFirst().getUrl());
     }
 
     @Test
@@ -65,12 +65,12 @@ class ScrapperClientTest {
         server.expect(requestTo("http://localhost/links"))
                 .andExpect(method(POST))
                 .andExpect(header("Tg-Chat-Id", "1"))
-                .andExpect(content().json("{\"link\":\"https://github.com/openai/openai-java\",\"tags\":[\"java\"]}"))
+                .andExpect(content().json("{\"link\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}"))
                 .andRespond(withSuccess(
-                        "{\"id\":1,\"url\":\"https://github.com/openai/openai-java\",\"tags\":[\"java\"]}",
+                        "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}",
                         MediaType.APPLICATION_JSON));
 
-        LinkResponse response = client.addLink(1L, new AddLinkRequest("https://github.com/openai/openai-java").tags(java.util.List.of("java")));
+        LinkResponse response = client.addLink(1L, new AddLinkRequest("https://github.com/test-owner/test-repo").tags(java.util.List.of("java")));
 
         assertEquals(1L, response.getId());
     }
@@ -80,12 +80,12 @@ class ScrapperClientTest {
         server.expect(requestTo("http://localhost/links"))
                 .andExpect(method(DELETE))
                 .andExpect(header("Tg-Chat-Id", "1"))
-                .andExpect(content().json("{\"link\":\"https://github.com/openai/openai-java\"}"))
+                .andExpect(content().json("{\"link\":\"https://github.com/test-owner/test-repo\"}"))
                 .andRespond(withSuccess(
-                        "{\"id\":1,\"url\":\"https://github.com/openai/openai-java\",\"tags\":[]}",
+                        "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[]}",
                         MediaType.APPLICATION_JSON));
 
-        LinkResponse response = client.removeLink(1L, new RemoveLinkRequest("https://github.com/openai/openai-java"));
+        LinkResponse response = client.removeLink(1L, new RemoveLinkRequest("https://github.com/test-owner/test-repo"));
 
         assertEquals(1L, response.getId());
     }

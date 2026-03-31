@@ -31,23 +31,23 @@ class GithubClientTest {
 
     @Test
     void shouldLoadRepository() {
-        server.expect(requestTo("http://localhost/repos/openai/openai-java"))
+        server.expect(requestTo("http://localhost/repos/test-owner/test-repo"))
                 .andExpect(method(GET))
                 .andRespond(withSuccess(
-                        "{\"fullName\":\"openai/openai-java\",\"updated_at\":\"2025-01-01T00:00:00Z\",\"pushedAt\":\"2025-01-01T00:00:00Z\"}",
+                        "{\"fullName\":\"test-owner/test-repo\",\"updated_at\":\"2025-01-01T00:00:00Z\",\"pushedAt\":\"2025-01-01T00:00:00Z\"}",
                         MediaType.APPLICATION_JSON));
 
-        GithubRepositoryResponse response = client.getRepository(new GithubParsedLink("openai", "openai-java"));
+        GithubRepositoryResponse response = client.getRepository(new GithubParsedLink("test-owner", "test-repo"));
 
-        assertEquals("openai/openai-java", response.fullName());
+        assertEquals("test-owner/test-repo", response.fullName());
     }
 
     @Test
     void shouldThrowExternalClientExceptionOnError() {
-        server.expect(requestTo("http://localhost/repos/openai/openai-java"))
+        server.expect(requestTo("http://localhost/repos/test-owner/test-repo"))
                 .andExpect(method(GET))
                 .andRespond(withServerError());
-        GithubParsedLink parsedLink = new GithubParsedLink("openai", "openai-java");
+        GithubParsedLink parsedLink = new GithubParsedLink("test-owner", "test-repo");
 
         ExternalClientException exception =
                 assertThrows(ExternalClientException.class, () -> client.getRepository(parsedLink));

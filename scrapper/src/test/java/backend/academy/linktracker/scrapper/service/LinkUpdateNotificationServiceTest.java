@@ -34,7 +34,7 @@ class LinkUpdateNotificationServiceTest {
 
     @Test
     void shouldSkipNotificationWhenNoSubscribers() {
-        Link link = new Link(1L, "https://github.com/openai/openai-java", LinkSource.GITHUB, null, null);
+        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
         when(subscriptionRepository.findChatIdsByLinkId(1L)).thenReturn(List.of());
 
         service.notifyAboutUpdate(link, "updated");
@@ -44,7 +44,7 @@ class LinkUpdateNotificationServiceTest {
 
     @Test
     void shouldSendUpdateWithAllSubscribedChats() {
-        Link link = new Link(1L, "https://github.com/openai/openai-java", LinkSource.GITHUB, null, null);
+        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
         when(subscriptionRepository.findChatIdsByLinkId(1L)).thenReturn(List.of(20L, 10L));
 
         service.notifyAboutUpdate(link, "repository updated");
@@ -52,7 +52,7 @@ class LinkUpdateNotificationServiceTest {
         ArgumentCaptor<LinkUpdateRequest> requestCaptor = ArgumentCaptor.forClass(LinkUpdateRequest.class);
         verify(botClient).sendUpdate(requestCaptor.capture());
         assertEquals(1L, requestCaptor.getValue().getId());
-        assertEquals("https://github.com/openai/openai-java", requestCaptor.getValue().getUrl());
+        assertEquals("https://github.com/test-owner/test-repo", requestCaptor.getValue().getUrl());
         assertEquals("repository updated", requestCaptor.getValue().getDescription());
         assertEquals(
                 List.of(10L, 20L),

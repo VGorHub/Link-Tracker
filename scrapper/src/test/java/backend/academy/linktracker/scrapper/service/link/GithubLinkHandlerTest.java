@@ -15,21 +15,21 @@ class GithubLinkHandlerTest {
 
     @Test
     void shouldSupportGithubHosts() {
-        assertTrue(handler.supports(URI.create("https://github.com/openai/openai-java")));
-        assertTrue(handler.supports(URI.create("https://www.github.com/openai/openai-java")));
-        assertFalse(handler.supports(URI.create("https://gitlab.com/openai/openai-java")));
+        assertTrue(handler.supports(URI.create("https://github.com/test-owner/test-repo")));
+        assertTrue(handler.supports(URI.create("https://www.github.com/test-owner/test-repo")));
+        assertFalse(handler.supports(URI.create("https://gitlab.com/test-owner/test-repo")));
     }
 
     @Test
     void shouldParseOwnerAndRepository() {
-        GithubParsedLink result = (GithubParsedLink) handler.parse("https://github.com/openai/openai-java/issues");
+        GithubParsedLink result = (GithubParsedLink) handler.parse("https://github.com/test-owner/test-repo/issues");
 
-        assertEquals("openai", result.owner());
-        assertEquals("openai-java", result.repository());
+        assertEquals("test-owner", result.owner());
+        assertEquals("test-repo", result.repository());
     }
 
     @Test
     void shouldThrowForInvalidGithubUrl() {
-        assertThrows(UnsupportedLinkException.class, () -> handler.parse("https://github.com/openai"));
+        assertThrows(UnsupportedLinkException.class, () -> handler.parse("https://github.com/test-owner"));
     }
 }

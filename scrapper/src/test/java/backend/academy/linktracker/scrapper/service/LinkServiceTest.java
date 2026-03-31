@@ -46,7 +46,7 @@ class LinkServiceTest {
 
     @Test
     void shouldAddNewLinkAndNormalizeTags() {
-        String url = "https://github.com/openai/openai-java";
+        String url = "https://github.com/test-owner/test-repo";
         Link preparedLink = new Link(1L, url, LinkSource.GITHUB, null, null);
         doNothing().when(telegramChatService).validateRegistered(1L);
         when(linkRepository.findByUrl(url)).thenReturn(Optional.empty());
@@ -70,7 +70,7 @@ class LinkServiceTest {
 
     @Test
     void shouldRejectDuplicateSubscriptionForSameChat() {
-        String url = "https://github.com/openai/openai-java";
+        String url = "https://github.com/test-owner/test-repo";
         Link existingLink = new Link(7L, url, LinkSource.GITHUB, null, null);
         AddLinkRequest request = new AddLinkRequest(url).tags(List.of("java"));
         doNothing().when(telegramChatService).validateRegistered(1L);
@@ -86,7 +86,7 @@ class LinkServiceTest {
 
     @Test
     void shouldReuseExistingLinkForAnotherChat() {
-        String url = "https://github.com/openai/openai-java";
+        String url = "https://github.com/test-owner/test-repo";
         Link existingLink = new Link(7L, url, LinkSource.GITHUB, null, null);
         doNothing().when(telegramChatService).validateRegistered(2L);
         when(linkRepository.findByUrl(url)).thenReturn(Optional.of(existingLink));
@@ -107,7 +107,7 @@ class LinkServiceTest {
 
     @Test
     void shouldRemoveSubscriptionAndDeleteLinkWhenItBecomesOrphaned() {
-        String url = "https://github.com/openai/openai-java";
+        String url = "https://github.com/test-owner/test-repo";
         Link existingLink = new Link(7L, url, LinkSource.GITHUB, null, null);
         Subscription existingSubscription = new Subscription(1L, 7L, List.of("java"));
         doNothing().when(telegramChatService).validateRegistered(1L);

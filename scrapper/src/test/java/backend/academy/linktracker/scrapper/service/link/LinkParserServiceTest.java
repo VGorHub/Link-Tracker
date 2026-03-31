@@ -21,23 +21,23 @@ class LinkParserServiceTest {
 
     @Test
     void shouldDetectSourceUsingSupportingHandler() {
-        when(handler.supports(URI.create("https://github.com/openai/openai-java"))).thenReturn(true);
+        when(handler.supports(URI.create("https://github.com/test-owner/test-repo"))).thenReturn(true);
         when(handler.source()).thenReturn(LinkSource.GITHUB);
         LinkParserService service = new LinkParserService(List.of(handler));
 
-        LinkSource source = service.detectSource("https://github.com/openai/openai-java");
+        LinkSource source = service.detectSource("https://github.com/test-owner/test-repo");
 
         assertEquals(LinkSource.GITHUB, source);
     }
 
     @Test
     void shouldParseUsingSupportingHandler() {
-        GithubParsedLink parsedLink = new GithubParsedLink("openai", "openai-java");
-        when(handler.supports(URI.create("https://github.com/openai/openai-java"))).thenReturn(true);
-        when(handler.parse("https://github.com/openai/openai-java")).thenReturn(parsedLink);
+        GithubParsedLink parsedLink = new GithubParsedLink("test-owner", "test-repo");
+        when(handler.supports(URI.create("https://github.com/test-owner/test-repo"))).thenReturn(true);
+        when(handler.parse("https://github.com/test-owner/test-repo")).thenReturn(parsedLink);
         LinkParserService service = new LinkParserService(List.of(handler));
 
-        ParsedLink result = service.parse("https://github.com/openai/openai-java");
+        ParsedLink result = service.parse("https://github.com/test-owner/test-repo");
 
         assertEquals(parsedLink, result);
     }

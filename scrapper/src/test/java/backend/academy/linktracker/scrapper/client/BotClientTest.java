@@ -35,10 +35,10 @@ class BotClientTest {
         server.expect(requestTo("http://localhost/updates"))
                 .andExpect(method(POST))
                 .andExpect(content().json(
-                        "{\"id\":1,\"url\":\"https://github.com/openai/openai-java\",\"description\":\"updated\",\"tgChatIds\":[1,2]}"))
+                        "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"description\":\"updated\",\"tgChatIds\":[1,2]}"))
                 .andRespond(withNoContent());
 
-        client.sendUpdate(new LinkUpdateRequest(1L, "https://github.com/openai/openai-java", "updated", List.of(1L, 2L)));
+        client.sendUpdate(new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L, 2L)));
 
         server.verify();
     }
@@ -49,7 +49,7 @@ class BotClientTest {
                 .andExpect(method(POST))
                 .andRespond(withServerError().contentType(MediaType.APPLICATION_JSON));
         LinkUpdateRequest request =
-                new LinkUpdateRequest(1L, "https://github.com/openai/openai-java", "updated", List.of(1L));
+                new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L));
 
         BotClientException exception = assertThrows(BotClientException.class, () -> client.sendUpdate(request));
 
