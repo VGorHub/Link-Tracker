@@ -8,8 +8,6 @@ import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyRegisteredException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
-import backend.academy.linktracker.scrapper.model.Link;
-import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
@@ -61,14 +59,15 @@ class TelegramChatServiceTest {
 
     @Test
     void shouldDeleteChatSubscriptionsAndOnlyOrphanLinks() {
-        Link orphanLink = new Link(10L, "https://github.com/acme/orphan", LinkSource.GITHUB, null, null);
-        Link sharedLink = new Link(20L, "https://github.com/acme/shared", LinkSource.GITHUB, null, null);
-        Subscription sharedSubscription = new Subscription(2L, 20L, List.of("shared"));
+        Subscription orphanSubscription = new Subscription(1L, 10L, List.of("orphan"));
+        Subscription sharedSubscriptionForDeletedChat = new Subscription(1L, 20L, List.of("shared"));
+        Subscription sharedSubscriptionForAnotherChat = new Subscription(2L, 20L, List.of("shared"));
 
         when(telegramChatRepository.existsById(1L)).thenReturn(true);
-        when(linkRepository.findAll()).thenReturn(List.of(orphanLink, sharedLink));
+        when(subscriptionRepository.findAllByChatId(1L))
+                .thenReturn(List.of(orphanSubscription, sharedSubscriptionForDeletedChat));
         when(subscriptionRepository.findAllByLinkId(10L)).thenReturn(List.of());
-        when(subscriptionRepository.findAllByLinkId(20L)).thenReturn(List.of(sharedSubscription));
+        when(subscriptionRepository.findAllByLinkId(20L)).thenReturn(List.of(sharedSubscriptionForAnotherChat));
 
         service.delete(1L);
 
