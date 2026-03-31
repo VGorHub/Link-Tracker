@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 public class ListCommandHandler implements TelegramCommandHandler {
 
     public static final String LIST_DESCRIPTION = "Показать отслеживаемые ссылки";
+    private static final String COMMAND_ARGUMENT_SEPARATOR_REGEX = "\\s+";
+    private static final int TAG_ARGUMENT_INDEX = 1;
 
     private final ListLinksService listLinksService;
 
@@ -27,7 +29,34 @@ public class ListCommandHandler implements TelegramCommandHandler {
 
     @Override
     public SendMessage handle(Update update) {
-        long chatId = update.message().chat().id();
-        return listLinksService.getTrackedLinks(chatId);
+        String text = extractText(update);
+        long chatId = extractChatId(update);
+        return listLinksService.getTrackedLinks(chatId, extractTag(text));
+    }
+
+    private String extractTag(String text) {
+        String[] parts = text.trim().split(COMMAND_ARGUMENT_SEPARATOR_REGEX, TAG_ARGUMENT_INDEX + 1);
+        if (parts.length <= TAG_ARGUMENT_INDEX) {
+            return null;
+        }
+
+        String tag = parts[TAG_ARGUMENT_INDEX].trim();
+        return tag.isEmpty() ? null : tag;
+    }
+
+    private String extractText(Update update) {
+        if (update.message() != null) {
+            return update.message().text();
+        }
+
+        return update.editedMessage().text();
+    }
+
+    private long extractChatId(Update update) {
+        if (update.message() != null) {
+            return update.message().chat().id();
+        }
+
+        return update.editedMessage().chat().id();
     }
 }

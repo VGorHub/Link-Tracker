@@ -6,7 +6,8 @@ import lombok.experimental.UtilityClass;
 public class BotMessages {
 
     public static final String TRACK_LINK_REQUEST = "Отправьте ссылку для отслеживания.";
-    public static final String TRACK_TAGS_REQUEST = "Отправьте теги через запятую или '-' чтобы пропустить.";
+    public static final String TRACK_TAGS_REQUEST =
+            "Отправьте теги через запятую. Пустое сообщение или '-' пропустит этот шаг.";
     public static final String UNTRACK_LINK_REQUEST = "Отправьте ссылку, которую нужно перестать отслеживать.";
 
     public static final String INVALID_LINK_RESPONSE = "Некорректная ссылка. Отправьте корректный URL.";

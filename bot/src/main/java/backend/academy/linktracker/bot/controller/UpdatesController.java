@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.controller;
 
-import backend.academy.linktracker.bot.dto.scrapper.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.bot.service.LinkUpdateNotificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
