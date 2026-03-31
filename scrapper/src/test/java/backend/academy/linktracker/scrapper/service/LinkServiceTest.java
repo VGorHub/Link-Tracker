@@ -66,13 +66,11 @@ class LinkServiceTest {
     @Test
     void shouldFilterLinksByTag() {
         Link firstLink = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
-        Link secondLink = new Link(2L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null);
         doNothing().when(telegramChatService).validateRegistered(1L);
         when(subscriptionRepository.findAllByChatId(1L))
                 .thenReturn(List.of(
                         new Subscription(1L, 1L, List.of("java")), new Subscription(1L, 2L, List.of("backend"))));
         when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
-        when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
 
         ListLinksResponse response = service.getAllLinks(1L, "java");
 
