@@ -52,10 +52,14 @@ class LinkUpdateNotificationServiceTest {
         ArgumentCaptor<LinkUpdateRequest> requestCaptor = ArgumentCaptor.forClass(LinkUpdateRequest.class);
         verify(botClient).sendUpdate(requestCaptor.capture());
         assertEquals(1L, requestCaptor.getValue().getId());
-        assertEquals("https://github.com/test-owner/test-repo", requestCaptor.getValue().getUrl());
+        assertEquals(
+                "https://github.com/test-owner/test-repo",
+                requestCaptor.getValue().getUrl());
         assertEquals("repository updated", requestCaptor.getValue().getDescription());
         assertEquals(
                 List.of(10L, 20L),
-                requestCaptor.getValue().getTgChatIds().stream().sorted(Comparator.naturalOrder()).toList());
+                requestCaptor.getValue().getTgChatIds().stream()
+                        .sorted(Comparator.naturalOrder())
+                        .toList());
     }
 }

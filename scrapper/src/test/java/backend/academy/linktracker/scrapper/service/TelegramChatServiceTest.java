@@ -46,7 +46,8 @@ class TelegramChatServiceTest {
 
         ArgumentCaptor<TelegramChat> chatCaptor = ArgumentCaptor.forClass(TelegramChat.class);
         verify(telegramChatRepository).save(chatCaptor.capture());
-        org.junit.jupiter.api.Assertions.assertEquals(123L, chatCaptor.getValue().getId());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                123L, chatCaptor.getValue().getId());
     }
 
     @Test

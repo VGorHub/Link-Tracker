@@ -52,8 +52,7 @@ class LinkServiceTest {
         doNothing().when(telegramChatService).validateRegistered(1L);
         when(subscriptionRepository.findAllByChatId(1L))
                 .thenReturn(List.of(
-                        new Subscription(1L, 1L, List.of("java")),
-                        new Subscription(1L, 2L, List.of("backend"))));
+                        new Subscription(1L, 1L, List.of("java")), new Subscription(1L, 2L, List.of("backend"))));
         when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
         when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
 
@@ -71,15 +70,16 @@ class LinkServiceTest {
         doNothing().when(telegramChatService).validateRegistered(1L);
         when(subscriptionRepository.findAllByChatId(1L))
                 .thenReturn(List.of(
-                        new Subscription(1L, 1L, List.of("java")),
-                        new Subscription(1L, 2L, List.of("backend"))));
+                        new Subscription(1L, 1L, List.of("java")), new Subscription(1L, 2L, List.of("backend"))));
         when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
         when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
 
         ListLinksResponse response = service.getAllLinks(1L, "java");
 
         assertEquals(1, response.getSize());
-        assertEquals("https://github.com/test-owner/test-repo", response.getLinks().getFirst().getUrl());
+        assertEquals(
+                "https://github.com/test-owner/test-repo",
+                response.getLinks().getFirst().getUrl());
         assertEquals(List.of("java"), response.getLinks().getFirst().getTags());
     }
 
@@ -92,8 +92,7 @@ class LinkServiceTest {
         when(linkCheckerService.prepareNewLink(1L, url)).thenReturn(preparedLink);
         when(linkRepository.save(preparedLink)).thenReturn(preparedLink);
         when(linkRepository.findById(1L)).thenReturn(Optional.of(preparedLink));
-        when(subscriptionRepository.save(any(Subscription.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         LinkResponse response = service.addLink(1L, new AddLinkRequest(url).tags(List.of(" java ", "", "sdk", "java")));
 
@@ -131,8 +130,7 @@ class LinkServiceTest {
         when(linkRepository.findByUrl(url)).thenReturn(Optional.of(existingLink));
         when(linkRepository.findById(7L)).thenReturn(Optional.of(existingLink));
         when(subscriptionRepository.findByChatIdAndLinkId(2L, 7L)).thenReturn(Optional.empty());
-        when(subscriptionRepository.save(any(Subscription.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         LinkResponse response = service.addLink(2L, new AddLinkRequest(url).tags(List.of("java")));
 

@@ -53,12 +53,16 @@ class ScrapperClientTest {
         server.expect(requestTo("http://localhost/links"))
                 .andExpect(method(GET))
                 .andExpect(header("Tg-Chat-Id", "1"))
-                .andRespond(withSuccess("{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[]}],\"size\":1}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess(
+                        "{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[]}],\"size\":1}",
+                        MediaType.APPLICATION_JSON));
 
         ListLinksResponse response = client.getLinks(1L);
 
         assertEquals(1, response.getSize());
-        assertEquals("https://github.com/test-owner/test-repo", response.getLinks().getFirst().getUrl());
+        assertEquals(
+                "https://github.com/test-owner/test-repo",
+                response.getLinks().getFirst().getUrl());
     }
 
     @Test
@@ -67,7 +71,9 @@ class ScrapperClientTest {
                 .andExpect(method(GET))
                 .andExpect(header("Tg-Chat-Id", "1"))
                 .andExpect(queryParam("tag", "java"))
-                .andRespond(withSuccess("{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}],\"size\":1}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess(
+                        "{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}],\"size\":1}",
+                        MediaType.APPLICATION_JSON));
 
         ListLinksResponse response = client.getLinks(1L, "java");
 
@@ -85,7 +91,8 @@ class ScrapperClientTest {
                         "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}",
                         MediaType.APPLICATION_JSON));
 
-        LinkResponse response = client.addLink(1L, new AddLinkRequest("https://github.com/test-owner/test-repo").tags(java.util.List.of("java")));
+        LinkResponse response = client.addLink(
+                1L, new AddLinkRequest("https://github.com/test-owner/test-repo").tags(java.util.List.of("java")));
 
         assertEquals(1L, response.getId());
     }

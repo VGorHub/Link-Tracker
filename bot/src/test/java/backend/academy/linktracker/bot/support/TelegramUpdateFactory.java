@@ -1,7 +1,7 @@
 package backend.academy.linktracker.bot.support;
 
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.pengrad.telegrambot.model.Chat;

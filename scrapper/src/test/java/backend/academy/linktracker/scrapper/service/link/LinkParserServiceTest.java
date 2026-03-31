@@ -21,7 +21,8 @@ class LinkParserServiceTest {
 
     @Test
     void shouldDetectSourceUsingSupportingHandler() {
-        when(handler.supports(URI.create("https://github.com/test-owner/test-repo"))).thenReturn(true);
+        when(handler.supports(URI.create("https://github.com/test-owner/test-repo")))
+                .thenReturn(true);
         when(handler.source()).thenReturn(LinkSource.GITHUB);
         LinkParserService service = new LinkParserService(List.of(handler));
 
@@ -33,7 +34,8 @@ class LinkParserServiceTest {
     @Test
     void shouldParseUsingSupportingHandler() {
         GithubParsedLink parsedLink = new GithubParsedLink("test-owner", "test-repo");
-        when(handler.supports(URI.create("https://github.com/test-owner/test-repo"))).thenReturn(true);
+        when(handler.supports(URI.create("https://github.com/test-owner/test-repo")))
+                .thenReturn(true);
         when(handler.parse("https://github.com/test-owner/test-repo")).thenReturn(parsedLink);
         LinkParserService service = new LinkParserService(List.of(handler));
 

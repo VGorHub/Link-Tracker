@@ -18,6 +18,8 @@ class TrackServiceTest {
         SendMessage result = service.startTracking(1L);
 
         assertEquals(TRACK_LINK_REQUEST, result.getText());
-        assertEquals(DialogState.WAITING_TRACK_LINK, repository.findByChatId(1L).orElseThrow().getState());
+        assertEquals(
+                DialogState.WAITING_TRACK_LINK,
+                repository.findByChatId(1L).orElseThrow().getState());
     }
 }

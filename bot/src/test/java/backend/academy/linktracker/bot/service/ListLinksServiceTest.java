@@ -32,7 +32,8 @@ class ListLinksServiceTest {
         when(scrapperClient.getLinks(chatId, null))
                 .thenReturn(new ListLinksResponse(
                         List.of(
-                                new LinkResponse(1L, "https://github.com/test-owner/test-repo").tags(List.of("java", "sdk")),
+                                new LinkResponse(1L, "https://github.com/test-owner/test-repo")
+                                        .tags(List.of("java", "sdk")),
                                 new LinkResponse(2L, "https://stackoverflow.com/questions/1").tags(List.of())),
                         2));
 
@@ -59,7 +60,8 @@ class ListLinksServiceTest {
         long chatId = 123L;
         when(scrapperClient.getLinks(chatId, "java"))
                 .thenReturn(new ListLinksResponse(
-                        List.of(new LinkResponse(1L, "https://github.com/test-owner/test-repo").tags(List.of("java", "sdk"))),
+                        List.of(new LinkResponse(1L, "https://github.com/test-owner/test-repo")
+                                .tags(List.of("java", "sdk"))),
                         1));
 
         SendMessage result = service.getTrackedLinks(chatId, "java");

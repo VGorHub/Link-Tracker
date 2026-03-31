@@ -30,6 +30,8 @@ class StackoverflowLinkHandlerTest {
 
     @Test
     void shouldThrowForInvalidQuestionId() {
-        assertThrows(UnsupportedLinkException.class, () -> handler.parse("https://stackoverflow.com/questions/not-a-number"));
+        assertThrows(
+                UnsupportedLinkException.class,
+                () -> handler.parse("https://stackoverflow.com/questions/not-a-number"));
     }
 }

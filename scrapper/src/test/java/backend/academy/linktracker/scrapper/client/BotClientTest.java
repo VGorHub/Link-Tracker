@@ -34,11 +34,14 @@ class BotClientTest {
     void shouldSendUpdate() {
         server.expect(requestTo("http://localhost/updates"))
                 .andExpect(method(POST))
-                .andExpect(content().json(
-                        "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"description\":\"updated\",\"tgChatIds\":[1,2]}"))
+                .andExpect(
+                        content()
+                                .json(
+                                        "{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"description\":\"updated\",\"tgChatIds\":[1,2]}"))
                 .andRespond(withNoContent());
 
-        client.sendUpdate(new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L, 2L)));
+        client.sendUpdate(
+                new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L, 2L)));
 
         server.verify();
     }

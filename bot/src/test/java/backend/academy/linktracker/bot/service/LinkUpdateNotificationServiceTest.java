@@ -33,7 +33,8 @@ class LinkUpdateNotificationServiceTest {
 
     @Test
     void shouldSkipEmptyRequest() {
-        LinkUpdateRequest request = new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", null);
+        LinkUpdateRequest request =
+                new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", null);
 
         service.notifyChats(request);
 
@@ -53,12 +54,11 @@ class LinkUpdateNotificationServiceTest {
         ArgumentCaptor<String> messageCaptor = ArgumentCaptor.forClass(String.class);
         verify(telegramApiClient, times(2)).sendMessage(chatIdCaptor.capture(), messageCaptor.capture());
         assertEquals(
-                List.of(
-                        new SentTelegramMessage(10L, expectedMessage),
-                        new SentTelegramMessage(20L, expectedMessage)),
+                List.of(new SentTelegramMessage(10L, expectedMessage), new SentTelegramMessage(20L, expectedMessage)),
                 IntStream.range(0, chatIdCaptor.getAllValues().size())
                         .mapToObj(index -> new SentTelegramMessage(
-                                chatIdCaptor.getAllValues().get(index), messageCaptor.getAllValues().get(index)))
+                                chatIdCaptor.getAllValues().get(index),
+                                messageCaptor.getAllValues().get(index)))
                         .toList());
     }
 }

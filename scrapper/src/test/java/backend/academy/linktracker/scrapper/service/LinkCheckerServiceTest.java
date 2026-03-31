@@ -29,7 +29,8 @@ class LinkCheckerServiceTest {
 
     @Test
     void shouldPrepareNewLinkWithDetectedSource() {
-        when(linkParserService.detectSource("https://github.com/test-owner/test-repo")).thenReturn(LinkSource.GITHUB);
+        when(linkParserService.detectSource("https://github.com/test-owner/test-repo"))
+                .thenReturn(LinkSource.GITHUB);
         LinkCheckerService service = new LinkCheckerService(linkParserService, List.of());
 
         Link link = service.prepareNewLink(7L, "https://github.com/test-owner/test-repo");

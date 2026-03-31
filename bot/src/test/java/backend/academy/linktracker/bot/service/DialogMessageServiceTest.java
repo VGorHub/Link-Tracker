@@ -75,13 +75,13 @@ class DialogMessageServiceTest {
     @Test
     void shouldTrackLinkWithParsedTagsAndDeleteSession() {
         InMemoryDialogSessionRepository repository = new InMemoryDialogSessionRepository();
-        repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/test-owner/test-repo"));
+        repository.save(
+                new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/test-owner/test-repo"));
         DialogMessageService service = new DialogMessageService(repository, scrapperClient);
-        when(scrapperClient.addLink(eq(1L), any(AddLinkRequest.class)))
-                .thenAnswer(invocation -> {
-                    AddLinkRequest request = invocation.getArgument(1);
-                    return new LinkResponse(1L, request.getLink()).tags(request.getTags());
-                });
+        when(scrapperClient.addLink(eq(1L), any(AddLinkRequest.class))).thenAnswer(invocation -> {
+            AddLinkRequest request = invocation.getArgument(1);
+            return new LinkResponse(1L, request.getLink()).tags(request.getTags());
+        });
 
         SendMessage result = service.handle(1L, " java, sdk , java ,  ");
 
@@ -89,20 +89,22 @@ class DialogMessageServiceTest {
         verify(scrapperClient).addLink(eq(1L), requestCaptor.capture());
         assertEquals(LINK_TRACKED_RESPONSE, result.getText());
         assertFalse(repository.existsByChatId(1L));
-        assertEquals("https://github.com/test-owner/test-repo", requestCaptor.getValue().getLink());
+        assertEquals(
+                "https://github.com/test-owner/test-repo",
+                requestCaptor.getValue().getLink());
         assertEquals(List.of("java", "sdk"), requestCaptor.getValue().getTags());
     }
 
     @Test
     void shouldTrackLinkWithoutTagsWhenInputIsEmpty() {
         InMemoryDialogSessionRepository repository = new InMemoryDialogSessionRepository();
-        repository.save(new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/test-owner/test-repo"));
+        repository.save(
+                new DialogSession(1L, DialogState.WAITING_TRACK_TAGS, "https://github.com/test-owner/test-repo"));
         DialogMessageService service = new DialogMessageService(repository, scrapperClient);
-        when(scrapperClient.addLink(eq(1L), any(AddLinkRequest.class)))
-                .thenAnswer(invocation -> {
-                    AddLinkRequest request = invocation.getArgument(1);
-                    return new LinkResponse(1L, request.getLink()).tags(request.getTags());
-                });
+        when(scrapperClient.addLink(eq(1L), any(AddLinkRequest.class))).thenAnswer(invocation -> {
+            AddLinkRequest request = invocation.getArgument(1);
+            return new LinkResponse(1L, request.getLink()).tags(request.getTags());
+        });
 
         SendMessage result = service.handle(1L, "   ");
 
