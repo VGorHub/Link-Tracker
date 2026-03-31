@@ -18,8 +18,12 @@ public class ListLinksService {
     private final ScrapperClient scrapperClient;
 
     public SendMessage getTrackedLinks(long chatId) {
+        return getTrackedLinks(chatId, null);
+    }
+
+    public SendMessage getTrackedLinks(long chatId, String tag) {
         try {
-            ListLinksResponse trackedLinks = scrapperClient.getLinks(chatId);
+            ListLinksResponse trackedLinks = scrapperClient.getLinks(chatId, tag);
 
             if (trackedLinks == null || trackedLinks.getLinks().isEmpty()) {
                 return new SendMessage(chatId, EMPTY_LIST_RESPONSE);

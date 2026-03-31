@@ -29,7 +29,7 @@ class ListLinksServiceTest {
     @Test
     void shouldFormatTrackedLinksList() {
         long chatId = 123L;
-        when(scrapperClient.getLinks(chatId))
+        when(scrapperClient.getLinks(chatId, null))
                 .thenReturn(new ListLinksResponse(
                         List.of(
                                 new LinkResponse(1L, "https://github.com/test-owner/test-repo").tags(List.of("java", "sdk")),
@@ -47,7 +47,7 @@ class ListLinksServiceTest {
 
     @Test
     void shouldReturnEmptyMessageWhenNoTrackedLinks() {
-        when(scrapperClient.getLinks(123L)).thenReturn(new ListLinksResponse(List.of(), 0));
+        when(scrapperClient.getLinks(123L, null)).thenReturn(new ListLinksResponse(List.of(), 0));
 
         SendMessage result = service.getTrackedLinks(123L);
 
@@ -55,8 +55,32 @@ class ListLinksServiceTest {
     }
 
     @Test
+    void shouldFilterTrackedLinksByTag() {
+        long chatId = 123L;
+        when(scrapperClient.getLinks(chatId, "java"))
+                .thenReturn(new ListLinksResponse(
+                        List.of(new LinkResponse(1L, "https://github.com/test-owner/test-repo").tags(List.of("java", "sdk"))),
+                        1));
+
+        SendMessage result = service.getTrackedLinks(chatId, "java");
+
+        assertTrue(result.getText().contains("https://github.com/test-owner/test-repo"));
+        assertTrue(result.getText().contains("[теги: java, sdk]"));
+    }
+
+    @Test
+    void shouldReturnEmptyMessageWhenNoLinksMatchTag() {
+        long chatId = 123L;
+        when(scrapperClient.getLinks(chatId, "sdk")).thenReturn(new ListLinksResponse(List.of(), 0));
+
+        SendMessage result = service.getTrackedLinks(chatId, "sdk");
+
+        assertEquals(EMPTY_LIST_RESPONSE, result.getText());
+    }
+
+    @Test
     void shouldReturnRegistrationMessageWhenChatNotFound() {
-        when(scrapperClient.getLinks(123L)).thenThrow(new ScrapperClientException(404, "not found"));
+        when(scrapperClient.getLinks(123L, null)).thenThrow(new ScrapperClientException(404, "not found"));
 
         SendMessage result = service.getTrackedLinks(123L);
 

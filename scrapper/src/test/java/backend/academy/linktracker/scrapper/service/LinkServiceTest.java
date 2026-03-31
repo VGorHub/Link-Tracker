@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.api.dto.AddLinkRequest;
 import backend.academy.linktracker.api.dto.LinkResponse;
+import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.model.Link;
@@ -43,6 +44,44 @@ class LinkServiceTest {
 
     @InjectMocks
     private LinkService service;
+
+    @Test
+    void shouldReturnAllLinksForChat() {
+        Link firstLink = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
+        Link secondLink = new Link(2L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null);
+        doNothing().when(telegramChatService).validateRegistered(1L);
+        when(subscriptionRepository.findAllByChatId(1L))
+                .thenReturn(List.of(
+                        new Subscription(1L, 1L, List.of("java")),
+                        new Subscription(1L, 2L, List.of("backend"))));
+        when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
+        when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
+
+        ListLinksResponse response = service.getAllLinks(1L);
+
+        assertEquals(2, response.getSize());
+        assertEquals(List.of("java"), response.getLinks().getFirst().getTags());
+        assertEquals(List.of("backend"), response.getLinks().get(1).getTags());
+    }
+
+    @Test
+    void shouldFilterLinksByTag() {
+        Link firstLink = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
+        Link secondLink = new Link(2L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null);
+        doNothing().when(telegramChatService).validateRegistered(1L);
+        when(subscriptionRepository.findAllByChatId(1L))
+                .thenReturn(List.of(
+                        new Subscription(1L, 1L, List.of("java")),
+                        new Subscription(1L, 2L, List.of("backend"))));
+        when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
+        when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
+
+        ListLinksResponse response = service.getAllLinks(1L, "java");
+
+        assertEquals(1, response.getSize());
+        assertEquals("https://github.com/test-owner/test-repo", response.getLinks().getFirst().getUrl());
+        assertEquals(List.of("java"), response.getLinks().getFirst().getTags());
+    }
 
     @Test
     void shouldAddNewLinkAndNormalizeTags() {

@@ -48,7 +48,7 @@ class CommandDispatcherTest {
     }
 
     @Test
-    void shouldDispatchCommandToMatchingHandlerAndResetDialog() {
+    void shouldCancelActiveTrackDialogWhenAnotherCommandArrives() {
         Update update = messageUpdate(1L, "/start extra");
         SendMessage expected = new SendMessage(1L, "ok");
         when(dialogSessionRepository.existsByChatId(1L)).thenReturn(true);

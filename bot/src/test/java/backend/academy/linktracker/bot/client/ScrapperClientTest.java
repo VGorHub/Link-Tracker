@@ -8,6 +8,7 @@ import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
@@ -58,6 +59,20 @@ class ScrapperClientTest {
 
         assertEquals(1, response.getSize());
         assertEquals("https://github.com/test-owner/test-repo", response.getLinks().getFirst().getUrl());
+    }
+
+    @Test
+    void shouldLoadLinksFilteredByTag() {
+        server.expect(requestTo("http://localhost/links?tag=java"))
+                .andExpect(method(GET))
+                .andExpect(header("Tg-Chat-Id", "1"))
+                .andExpect(queryParam("tag", "java"))
+                .andRespond(withSuccess("{\"links\":[{\"id\":1,\"url\":\"https://github.com/test-owner/test-repo\",\"tags\":[\"java\"]}],\"size\":1}", MediaType.APPLICATION_JSON));
+
+        ListLinksResponse response = client.getLinks(1L, "java");
+
+        assertEquals(1, response.getSize());
+        assertEquals("java", response.getLinks().getFirst().getTags().getFirst());
     }
 
     @Test

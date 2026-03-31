@@ -20,12 +20,23 @@ class ListCommandHandlerTest {
 
     @Test
     void shouldDelegateToListLinksService() {
-        when(listLinksService.getTrackedLinks(1L)).thenReturn(new SendMessage(1L, "list"));
+        when(listLinksService.getTrackedLinks(1L, null)).thenReturn(new SendMessage(1L, "list"));
         ListCommandHandler handler = new ListCommandHandler(listLinksService);
 
         SendMessage result = handler.handle(messageUpdate(1L, "/list"));
 
         assertEquals("list", result.getText());
-        verify(listLinksService).getTrackedLinks(1L);
+        verify(listLinksService).getTrackedLinks(1L, null);
+    }
+
+    @Test
+    void shouldDelegateToListLinksServiceWithTag() {
+        when(listLinksService.getTrackedLinks(1L, "java")).thenReturn(new SendMessage(1L, "filtered"));
+        ListCommandHandler handler = new ListCommandHandler(listLinksService);
+
+        SendMessage result = handler.handle(messageUpdate(1L, "/list java"));
+
+        assertEquals("filtered", result.getText());
+        verify(listLinksService).getTrackedLinks(1L, "java");
     }
 }

@@ -8,6 +8,7 @@ import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
@@ -52,9 +53,13 @@ public class ScrapperClient {
     }
 
     public ListLinksResponse getLinks(long chatId) {
+        return getLinks(chatId, null);
+    }
+
+    public ListLinksResponse getLinks(long chatId, String tag) {
         ListLinksResponse response = scrapperRestClient
                 .get()
-                .uri(LINKS)
+                .uri(buildLinksUri(tag))
                 .header(TG_CHAT_ID_HEADER, String.valueOf(chatId))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, httpResponse) -> {
@@ -64,10 +69,19 @@ public class ScrapperClient {
 
         log.atInfo()
                 .addKeyValue(CHAT_ID, chatId)
+                .addKeyValue("tag", tag)
                 .addKeyValue("linksCount", response == null ? null : response.getSize())
                 .log("Links loaded from scrapper");
 
         return response;
+    }
+
+    private URI buildLinksUri(String tag) {
+        if (tag == null || tag.isBlank()) {
+            return URI.create(LINKS);
+        }
+
+        return URI.create("%s?tag=%s".formatted(LINKS, tag.trim()));
     }
 
     public LinkResponse addLink(long chatId, AddLinkRequest request) {

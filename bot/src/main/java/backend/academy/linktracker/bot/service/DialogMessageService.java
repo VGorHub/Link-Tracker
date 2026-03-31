@@ -108,7 +108,7 @@ public class DialogMessageService {
     private List<String> parseTags(String text) {
         String normalizedText = text.trim();
 
-        if (normalizedText.equals(TAGS_SKIP_SYMBOL)) {
+        if (normalizedText.isEmpty() || normalizedText.equals(TAGS_SKIP_SYMBOL)) {
             return List.of();
         }
 

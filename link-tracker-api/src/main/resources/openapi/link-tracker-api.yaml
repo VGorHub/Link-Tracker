@@ -41,6 +41,11 @@ paths:
       summary: Get tracked links for chat
       parameters:
         - $ref: '#/components/parameters/TelegramChatIdHeader'
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           description: Links list

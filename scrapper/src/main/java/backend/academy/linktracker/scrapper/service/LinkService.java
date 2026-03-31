@@ -27,9 +27,14 @@ public class LinkService {
     private final AtomicLong idGenerator = new AtomicLong(0);
 
     public ListLinksResponse getAllLinks(long chatId) {
+        return getAllLinks(chatId, null);
+    }
+
+    public ListLinksResponse getAllLinks(long chatId, String tag) {
         telegramChatService.validateRegistered(chatId);
 
         List<LinkResponse> links = subscriptionRepository.findAllByChatId(chatId).stream()
+                .filter(subscription -> matchesTag(subscription, tag))
                 .map(this::toResponse)
                 .toList();
 
@@ -101,5 +106,13 @@ public class LinkService {
 
     private LinkResponse toResponse(Link link, Subscription subscription) {
         return new LinkResponse(link.getId(), link.getUrl()).tags(subscription.getTags());
+    }
+
+    private boolean matchesTag(Subscription subscription, String tag) {
+        if (tag == null || tag.isBlank()) {
+            return true;
+        }
+
+        return subscription.getTags() != null && subscription.getTags().contains(tag.trim());
     }
 }
