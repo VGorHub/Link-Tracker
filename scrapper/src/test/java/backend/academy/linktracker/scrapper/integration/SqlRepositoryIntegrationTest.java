@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.PersistenceAccessType;
+import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -80,5 +81,12 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThrows(DataIntegrityViolationException.class, () -> linkRepository.save(duplicateLink));
 
         assertThrows(DataIntegrityViolationException.class, () -> subscriptionRepository.save(duplicateSubscription));
+    }
+
+    @Test
+    void shouldFailWhenUpdatingMissingLink() {
+        Link missingLink = new Link(999L, "https://github.com/test/missing", LinkSource.GITHUB, null, null);
+
+        assertThrows(LinkNotFoundException.class, () -> linkRepository.save(missingLink));
     }
 }

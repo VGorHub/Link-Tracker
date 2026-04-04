@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.repository.orm;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnOrmAccess;
+import backend.academy.linktracker.scrapper.entity.orm.OrmSubscriptionEntity;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
-import backend.academy.linktracker.scrapper.entity.orm.OrmSubscriptionEntity;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.orm.jpa.OrmLinkJpaRepository;

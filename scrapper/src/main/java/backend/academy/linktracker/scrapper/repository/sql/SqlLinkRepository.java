@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.repository.sql;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnSqlAccess;
+import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.sql.Timestamp;
@@ -67,7 +68,7 @@ public class SqlLinkRepository implements LinkRepository {
                 link.getLastSnapshot(),
                 link.getId());
         if (updated == 0) {
-            return insert(link);
+            throw new LinkNotFoundException(link.getId());
         }
         return link;
     }
