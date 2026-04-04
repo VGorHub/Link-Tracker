@@ -94,8 +94,7 @@ public class LinkService {
     private LinkResponse toResponse(Subscription subscription) {
         Link link = linkRepository
                 .findById(subscription.getLinkId())
-                .orElseThrow(() -> new IllegalStateException(
-                        "Link %d not found for subscription".formatted(subscription.getLinkId())));
+                .orElseThrow(() -> new LinkNotFoundException(subscription.getLinkId()));
 
         return toResponse(link, subscription);
     }

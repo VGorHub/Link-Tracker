@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "telegram_chat")
@@ -23,6 +24,7 @@ public class OrmTelegramChatEntity {
     @Column(name = "telegram_chat_id", nullable = false, unique = true)
     private Long telegramChatId;
 
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 }

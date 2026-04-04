@@ -1,6 +1,8 @@
 package backend.academy.linktracker.scrapper.repository.orm;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnOrmAccess;
+import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
+import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.entity.orm.OrmSubscriptionEntity;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
@@ -34,10 +36,10 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
         OrmSubscriptionEntity entity = new OrmSubscriptionEntity();
         entity.setChat(telegramChatJpaRepository
                 .findByTelegramChatId(subscription.getChatId())
-                .orElseThrow(() -> new IllegalStateException("Telegram chat not found: " + subscription.getChatId())));
+                .orElseThrow(() -> new ChatNotFoundException(subscription.getChatId())));
         entity.setLink(linkJpaRepository
                 .findById(subscription.getLinkId())
-                .orElseThrow(() -> new IllegalStateException("Link not found: " + subscription.getLinkId())));
+                .orElseThrow(() -> new LinkNotFoundException(subscription.getLinkId())));
         OrmRepositoryMapper.updateTags(entity, subscription);
         return OrmRepositoryMapper.toDomain(subscriptionJpaRepository.save(entity));
     }

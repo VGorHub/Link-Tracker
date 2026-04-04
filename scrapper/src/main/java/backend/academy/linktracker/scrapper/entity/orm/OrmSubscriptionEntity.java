@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "subscription")
@@ -40,6 +41,7 @@ public class OrmSubscriptionEntity {
     @Column(name = "tag", nullable = false)
     private Set<String> tags = new LinkedHashSet<>();
 
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 }

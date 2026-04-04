@@ -46,6 +46,15 @@ final class OrmRepositoryMapper {
         entity.setLastSnapshot(link.getLastSnapshot());
     }
 
+    static OrmLinkEntity toEntity(Link link) {
+        OrmLinkEntity entity = new OrmLinkEntity();
+        if (link.getId() > 0) {
+            entity.setId(link.getId());
+        }
+        updateEntity(entity, link);
+        return entity;
+    }
+
     static void updateTags(OrmSubscriptionEntity entity, Subscription subscription) {
         entity.setTags(new LinkedHashSet<>(subscription.getTags().stream()
                 .sorted(Comparator.naturalOrder())

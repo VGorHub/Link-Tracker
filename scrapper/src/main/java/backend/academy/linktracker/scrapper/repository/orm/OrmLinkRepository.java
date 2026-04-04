@@ -1,13 +1,11 @@
 package backend.academy.linktracker.scrapper.repository.orm;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnOrmAccess;
-import backend.academy.linktracker.scrapper.entity.orm.OrmLinkEntity;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.orm.jpa.OrmLinkJpaRepository;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -22,7 +20,7 @@ public class OrmLinkRepository implements LinkRepository {
 
     @Override
     public List<Link> findAll() {
-        return jpaRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
+        return jpaRepository.findAll().stream()
                 .map(OrmRepositoryMapper::toDomain)
                 .toList();
     }
@@ -39,12 +37,7 @@ public class OrmLinkRepository implements LinkRepository {
 
     @Override
     public Link save(Link link) {
-        OrmLinkEntity entity = link.getId() > 0
-                ? jpaRepository.findById(link.getId()).orElseGet(OrmLinkEntity::new)
-                : new OrmLinkEntity();
-        OrmRepositoryMapper.updateEntity(entity, link);
-        OrmLinkEntity saved = jpaRepository.save(entity);
-        return OrmRepositoryMapper.toDomain(saved);
+        return OrmRepositoryMapper.toDomain(jpaRepository.save(OrmRepositoryMapper.toEntity(link)));
     }
 
     @Override
