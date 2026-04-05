@@ -8,6 +8,8 @@ public interface LinkRepository {
 
     List<Link> findAll();
 
+    List<Link> claimNextBatch(int limit);
+
     Optional<Link> findById(long linkId);
 
     Optional<Link> findByUrl(String url);

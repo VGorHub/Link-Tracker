@@ -25,7 +25,18 @@ public class SqlLinkRepository implements LinkRepository {
     public List<Link> findAll() {
         return jdbcTemplate.query(
                 "select id, url, source_type, last_snapshot, last_checked_at from link order by id",
-                (rs, rowNum) -> SqlRepositorySupport.mapLink(rs));
+                (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs));
+    }
+
+    @Override
+    public List<Link> claimNextBatch(int limit) {
+        return jdbcTemplate.query("""
+                select id, url, source_type, last_snapshot, last_checked_at
+                from link
+                order by last_checked_at nulls first, id
+                for update skip locked
+                limit ?
+                """, (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs), limit);
     }
 
     @Override
@@ -33,7 +44,7 @@ public class SqlLinkRepository implements LinkRepository {
         return jdbcTemplate
                 .query(
                         "select id, url, source_type, last_snapshot, last_checked_at from link where id = ?",
-                        (rs, rowNum) -> SqlRepositorySupport.mapLink(rs),
+                        (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs),
                         linkId)
                 .stream()
                 .findFirst();
@@ -44,7 +55,7 @@ public class SqlLinkRepository implements LinkRepository {
         return jdbcTemplate
                 .query(
                         "select id, url, source_type, last_snapshot, last_checked_at from link where url = ?",
-                        (rs, rowNum) -> SqlRepositorySupport.mapLink(rs),
+                        (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs),
                         url)
                 .stream()
                 .findFirst();

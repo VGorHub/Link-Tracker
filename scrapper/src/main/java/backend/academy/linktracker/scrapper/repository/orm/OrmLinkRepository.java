@@ -26,6 +26,13 @@ public class OrmLinkRepository implements LinkRepository {
     }
 
     @Override
+    public List<Link> claimNextBatch(int limit) {
+        return jpaRepository.claimNextBatch(limit).stream()
+                .map(OrmRepositoryMapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public Optional<Link> findById(long linkId) {
         return jpaRepository.findById(linkId).map(OrmRepositoryMapper::toDomain);
     }

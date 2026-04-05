@@ -22,6 +22,31 @@ public class InMemoryLinkRepository implements LinkRepository {
     }
 
     @Override
+    public List<Link> claimNextBatch(int limit) {
+        return linksById.values().stream()
+                .sorted((left, right) -> {
+                    if (left.getLastCheckedAt() == null && right.getLastCheckedAt() == null) {
+                        return Long.compare(left.getId(), right.getId());
+                    }
+                    if (left.getLastCheckedAt() == null) {
+                        return -1;
+                    }
+                    if (right.getLastCheckedAt() == null) {
+                        return 1;
+                    }
+
+                    int compareCheckedAt = left.getLastCheckedAt().compareTo(right.getLastCheckedAt());
+                    if (compareCheckedAt != 0) {
+                        return compareCheckedAt;
+                    }
+
+                    return Long.compare(left.getId(), right.getId());
+                })
+                .limit(limit)
+                .toList();
+    }
+
+    @Override
     public Optional<Link> findById(long linkId) {
         return Optional.ofNullable(linksById.get(linkId));
     }
