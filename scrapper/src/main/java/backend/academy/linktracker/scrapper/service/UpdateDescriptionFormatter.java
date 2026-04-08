@@ -15,44 +15,29 @@ public class UpdateDescriptionFormatter {
 
     public static String formatGithub(GithubIssueResponse issue) {
         String type = issue.isPullRequest() ? "PR" : "Issue";
-        return """
-                GitHub: новый %s
-                Название: %s
-                Пользователь: %s
-                Создано: %s
-                Превью: %s
-                """.formatted(
-                        type,
-                        fallback(issue.title(), "Без названия"),
-                        fallback(issue.user() == null ? null : issue.user().login(), "unknown"),
-                        fallback(issue.createdAt(), "unknown"),
-                        preview(issue.body()));
+        return String.format(
+                "GitHub: новый %s%nНазвание: %s%nПользователь: %s%nСоздано: %s%nПревью: %s%n",
+                type,
+                fallback(issue.title(), "Без названия"),
+                fallback(issue.user() == null ? null : issue.user().login(), "unknown"),
+                fallback(issue.createdAt(), "unknown"),
+                preview(issue.body()));
     }
 
     public static String formatStackoverflowAnswer(
             StackoverflowQuestionItemResponse question, StackoverflowAnswerItemResponse answer) {
-        return """
-                StackOverflow: новый ответ
-                Вопрос: %s
-                Пользователь: %s
-                Создано: %s
-                Превью: %s
-                """.formatted(
-                        fallback(question.title(), "Без названия"),
-                        fallback(answer.owner() == null ? null : answer.owner().displayName(), "unknown"),
-                        Instant.ofEpochSecond(answer.creationDate()),
-                        preview(answer.body()));
+        return String.format(
+                "StackOverflow: новый ответ%nВопрос: %s%nПользователь: %s%nСоздано: %s%nПревью: %s%n",
+                fallback(question.title(), "Без названия"),
+                fallback(answer.owner() == null ? null : answer.owner().displayName(), "unknown"),
+                Instant.ofEpochSecond(answer.creationDate()),
+                preview(answer.body()));
     }
 
     public static String formatStackoverflowComment(
             StackoverflowQuestionItemResponse question, StackoverflowCommentItemResponse comment) {
-        return """
-                StackOverflow: новый комментарий
-                Вопрос: %s
-                Пользователь: %s
-                Создано: %s
-                Превью: %s
-                """.formatted(
+        return String.format(
+                "StackOverflow: новый комментарий%nВопрос: %s%nПользователь: %s%nСоздано: %s%nПревью: %s%n",
                 fallback(question.title(), "Без названия"),
                 fallback(comment.owner() == null ? null : comment.owner().displayName(), "unknown"),
                 Instant.ofEpochSecond(comment.creationDate()),
