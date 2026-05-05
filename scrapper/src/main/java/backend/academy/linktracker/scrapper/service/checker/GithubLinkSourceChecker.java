@@ -29,7 +29,8 @@ public class GithubLinkSourceChecker implements LinkSourceChecker {
         GithubRepositoryResponse repository = githubClient
                 .getRepository(githubParsedLink)
                 .orElseThrow(() -> new ExternalClientException("GitHub вернул пустой ответ."));
-        GithubIssueResponse issue = githubClient.getLatestIssueOrPullRequest(githubParsedLink).orElse(null);
+        GithubIssueResponse issue =
+                githubClient.getLatestIssueOrPullRequest(githubParsedLink).orElse(null);
         if (issue == null) {
             return new LinkCheckResult(repository.updatedAt(), "Изменений в GitHub repository не найдено.", false);
         }

@@ -2,8 +2,8 @@ package backend.academy.linktracker.scrapper.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -41,7 +41,8 @@ class GithubClientTest {
                         "{\"fullName\":\"test-owner/test-repo\",\"updated_at\":\"2025-01-01T00:00:00Z\",\"pushedAt\":\"2025-01-01T00:00:00Z\"}",
                         MediaType.APPLICATION_JSON));
 
-        Optional<GithubRepositoryResponse> response = client.getRepository(new GithubParsedLink("test-owner", "test-repo"));
+        Optional<GithubRepositoryResponse> response =
+                client.getRepository(new GithubParsedLink("test-owner", "test-repo"));
 
         assertTrue(response.isPresent());
         assertEquals("test-owner/test-repo", response.orElseThrow().fullName());

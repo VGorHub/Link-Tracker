@@ -45,9 +45,7 @@ public class GithubClient {
                 })
                 .body(new ParameterizedTypeReference<>() {});
 
-        return Optional.ofNullable(response)
-                .filter(items -> !items.isEmpty())
-                .map(List::getFirst);
+        return Optional.ofNullable(response).filter(items -> !items.isEmpty()).map(List::getFirst);
     }
 
     private ExternalClientException buildException(ClientHttpResponse response) throws IOException {

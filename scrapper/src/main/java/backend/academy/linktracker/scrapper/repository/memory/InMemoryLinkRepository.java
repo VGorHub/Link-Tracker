@@ -2,13 +2,13 @@ package backend.academy.linktracker.scrapper.repository.memory;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.Link;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -29,10 +29,7 @@ public class InMemoryLinkRepository implements LinkRepository {
 
     @Override
     public List<Link> claimNextBatch(int limit) {
-        return linksById.values().stream()
-                .sorted(NEXT_BATCH_ORDER)
-                .limit(limit)
-                .toList();
+        return linksById.values().stream().sorted(NEXT_BATCH_ORDER).limit(limit).toList();
     }
 
     @Override

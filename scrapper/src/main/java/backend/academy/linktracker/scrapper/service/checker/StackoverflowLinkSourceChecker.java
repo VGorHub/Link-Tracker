@@ -31,7 +31,8 @@ public class StackoverflowLinkSourceChecker implements LinkSourceChecker {
         long questionId = stackoverflowParsedLink.questionId();
         StackoverflowQuestionItemResponse question = stackoverflowClient
                 .getQuestion(questionId)
-                .orElseThrow(() -> new ExternalClientException("StackOverflow не вернул данные по вопросу " + questionId));
+                .orElseThrow(
+                        () -> new ExternalClientException("StackOverflow не вернул данные по вопросу " + questionId));
         StackoverflowAnswerItemResponse answer =
                 stackoverflowClient.getLatestAnswer(questionId).orElse(null);
         StackoverflowCommentItemResponse comment =

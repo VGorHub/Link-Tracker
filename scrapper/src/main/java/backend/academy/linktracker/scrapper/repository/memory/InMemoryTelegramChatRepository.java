@@ -2,11 +2,10 @@ package backend.academy.linktracker.scrapper.repository.memory;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
+import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
