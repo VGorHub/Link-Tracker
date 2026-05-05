@@ -20,13 +20,20 @@ import org.springframework.validation.annotation.Validated;
 @NoArgsConstructor
 public class SchedulerProperties {
 
+    private static final Duration DEFAULT_INTERVAL = Duration.ofMinutes(1);
+    private static final int MIN_BATCH_SIZE = 50;
+    private static final int MAX_BATCH_SIZE = 500;
+    private static final int DEFAULT_BATCH_SIZE = 100;
+    private static final int MIN_PARALLELISM = 1;
+    private static final int DEFAULT_PARALLELISM = 1;
+
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration interval = Duration.ofMinutes(1);
+    private Duration interval = DEFAULT_INTERVAL;
 
-    @Min(50)
-    @Max(500)
-    private int batchSize = 100;
+    @Min(MIN_BATCH_SIZE)
+    @Max(MAX_BATCH_SIZE)
+    private int batchSize = DEFAULT_BATCH_SIZE;
 
-    @Min(1)
-    private int parallelism = 1;
+    @Min(MIN_PARALLELISM)
+    private int parallelism = DEFAULT_PARALLELISM;
 }

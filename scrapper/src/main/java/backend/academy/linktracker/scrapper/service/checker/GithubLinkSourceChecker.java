@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.service.checker;
 import backend.academy.linktracker.scrapper.client.GithubClient;
 import backend.academy.linktracker.scrapper.dto.github.GithubIssueResponse;
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
+import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.service.UpdateDescriptionFormatter;
@@ -25,8 +26,10 @@ public class GithubLinkSourceChecker implements LinkSourceChecker {
     @Override
     public LinkCheckResult check(String previousSnapshot, ParsedLink parsedLink) {
         GithubParsedLink githubParsedLink = (GithubParsedLink) parsedLink;
-        GithubRepositoryResponse repository = githubClient.getRepository(githubParsedLink);
-        GithubIssueResponse issue = githubClient.getLatestIssueOrPullRequest(githubParsedLink);
+        GithubRepositoryResponse repository = githubClient
+                .getRepository(githubParsedLink)
+                .orElseThrow(() -> new ExternalClientException("GitHub вернул пустой ответ."));
+        GithubIssueResponse issue = githubClient.getLatestIssueOrPullRequest(githubParsedLink).orElse(null);
         if (issue == null) {
             return new LinkCheckResult(repository.updatedAt(), "Изменений в GitHub repository не найдено.", false);
         }

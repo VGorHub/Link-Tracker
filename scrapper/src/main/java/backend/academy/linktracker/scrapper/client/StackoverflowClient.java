@@ -9,6 +9,8 @@ import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuest
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpResponse;
@@ -24,79 +26,52 @@ public class StackoverflowClient {
     private final RestClient stackoverflowRestClient;
     private final StackoverflowProperties stackoverflowProperties;
 
-    public StackoverflowQuestionItemResponse getQuestion(long questionId) {
+    public Optional<StackoverflowQuestionItemResponse> getQuestion(long questionId) {
         StackoverflowQuestionsResponse response = stackoverflowRestClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/questions/{id}")
-                        .queryParam("site", "stackoverflow")
-                        .queryParam("key", stackoverflowProperties.getKey())
-                        .queryParam("access_token", stackoverflowProperties.getAccessToken())
-                        .queryParam("filter", "default")
-                        .build(questionId))
+                .uri(ClientUriHelper.stackoverflowQuestion(questionId, stackoverflowProperties))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
                     throw buildException(httpResponse);
                 })
                 .body(StackoverflowQuestionsResponse.class);
 
-        if (response == null || response.items() == null || response.items().isEmpty()) {
-            throw new ExternalClientException(STACKOVERFLOW_SOURCE + " не вернул данные по вопросу " + questionId);
-        }
-
-        return response.items().getFirst();
+        return Optional.ofNullable(response)
+                .map(StackoverflowQuestionsResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
     }
 
-    public StackoverflowAnswerItemResponse getLatestAnswer(long questionId) {
+    public Optional<StackoverflowAnswerItemResponse> getLatestAnswer(long questionId) {
         StackoverflowAnswersResponse response = stackoverflowRestClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/questions/{id}/answers")
-                        .queryParam("site", "stackoverflow")
-                        .queryParam("key", stackoverflowProperties.getKey())
-                        .queryParam("access_token", stackoverflowProperties.getAccessToken())
-                        .queryParam("filter", "withbody")
-                        .queryParam("sort", "creation")
-                        .queryParam("order", "desc")
-                        .queryParam("pagesize", 1)
-                        .build(questionId))
+                .uri(ClientUriHelper.stackoverflowLatestAnswer(questionId, stackoverflowProperties))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
                     throw buildException(httpResponse);
                 })
                 .body(StackoverflowAnswersResponse.class);
 
-        if (response == null || response.items() == null || response.items().isEmpty()) {
-            return null;
-        }
-
-        return response.items().getFirst();
+        return Optional.ofNullable(response)
+                .map(StackoverflowAnswersResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
     }
 
-    public StackoverflowCommentItemResponse getLatestComment(long questionId) {
+    public Optional<StackoverflowCommentItemResponse> getLatestComment(long questionId) {
         StackoverflowCommentsResponse response = stackoverflowRestClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/questions/{id}/comments")
-                        .queryParam("site", "stackoverflow")
-                        .queryParam("key", stackoverflowProperties.getKey())
-                        .queryParam("access_token", stackoverflowProperties.getAccessToken())
-                        .queryParam("filter", "withbody")
-                        .queryParam("sort", "creation")
-                        .queryParam("order", "desc")
-                        .queryParam("pagesize", 1)
-                        .build(questionId))
+                .uri(ClientUriHelper.stackoverflowLatestComment(questionId, stackoverflowProperties))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
                     throw buildException(httpResponse);
                 })
                 .body(StackoverflowCommentsResponse.class);
 
-        if (response == null || response.items() == null || response.items().isEmpty()) {
-            return null;
-        }
-
-        return response.items().getFirst();
+        return Optional.ofNullable(response)
+                .map(StackoverflowCommentsResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
     }
 
     private ExternalClientException buildException(ClientHttpResponse response) throws IOException {

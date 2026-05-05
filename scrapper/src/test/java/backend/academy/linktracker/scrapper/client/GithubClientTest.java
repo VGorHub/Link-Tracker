@@ -1,7 +1,8 @@
 package backend.academy.linktracker.scrapper.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
@@ -13,6 +14,7 @@ import backend.academy.linktracker.scrapper.dto.github.GithubIssueResponse;
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.service.link.GithubParsedLink;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -39,9 +41,10 @@ class GithubClientTest {
                         "{\"fullName\":\"test-owner/test-repo\",\"updated_at\":\"2025-01-01T00:00:00Z\",\"pushedAt\":\"2025-01-01T00:00:00Z\"}",
                         MediaType.APPLICATION_JSON));
 
-        GithubRepositoryResponse response = client.getRepository(new GithubParsedLink("test-owner", "test-repo"));
+        Optional<GithubRepositoryResponse> response = client.getRepository(new GithubParsedLink("test-owner", "test-repo"));
 
-        assertEquals("test-owner/test-repo", response.fullName());
+        assertTrue(response.isPresent());
+        assertEquals("test-owner/test-repo", response.orElseThrow().fullName());
     }
 
     @Test
@@ -73,24 +76,25 @@ class GithubClientTest {
                         }]
                         """, MediaType.APPLICATION_JSON));
 
-        GithubIssueResponse response =
+        Optional<GithubIssueResponse> response =
                 client.getLatestIssueOrPullRequest(new GithubParsedLink("test-owner", "test-repo"));
 
-        assertEquals(11L, response.id());
-        assertEquals("octocat", response.user().login());
+        assertTrue(response.isPresent());
+        assertEquals(11L, response.orElseThrow().id());
+        assertEquals("octocat", response.orElseThrow().user().login());
     }
 
     @Test
-    void shouldReturnNullWhenNoIssuesFound() {
+    void shouldReturnEmptyWhenNoIssuesFound() {
         server.expect(
                         requestTo(
                                 "http://localhost/repos/test-owner/test-repo/issues?sort=created&direction=desc&per_page=1&state=all"))
                 .andExpect(method(GET))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
-        GithubIssueResponse response =
+        Optional<GithubIssueResponse> response =
                 client.getLatestIssueOrPullRequest(new GithubParsedLink("test-owner", "test-repo"));
 
-        assertNull(response);
+        assertFalse(response.isPresent());
     }
 }

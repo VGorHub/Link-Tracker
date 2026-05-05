@@ -1,7 +1,8 @@
 package backend.academy.linktracker.scrapper.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
@@ -14,6 +15,7 @@ import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowComme
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionItemResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -44,21 +46,22 @@ class StackoverflowClientTest {
                         "{\"items\":[{\"question_id\":42,\"last_activity_date\":123,\"title\":\"Question\"}]}",
                         MediaType.APPLICATION_JSON));
 
-        StackoverflowQuestionItemResponse response = client.getQuestion(42L);
+        Optional<StackoverflowQuestionItemResponse> response = client.getQuestion(42L);
 
-        assertEquals(42L, response.questionId());
+        assertTrue(response.isPresent());
+        assertEquals(42L, response.orElseThrow().questionId());
     }
 
     @Test
-    void shouldThrowWhenQuestionListIsEmpty() {
+    void shouldReturnEmptyWhenQuestionListIsEmpty() {
         server.expect(requestTo(
                         "http://localhost/questions/42?site=stackoverflow&key=key&access_token=token&filter=default"))
                 .andExpect(method(GET))
                 .andRespond(withSuccess("{\"items\":[]}", MediaType.APPLICATION_JSON));
 
-        ExternalClientException exception = assertThrows(ExternalClientException.class, () -> client.getQuestion(42L));
+        Optional<StackoverflowQuestionItemResponse> response = client.getQuestion(42L);
 
-        assertEquals("StackOverflow не вернул данные по вопросу 42", exception.getMessage());
+        assertFalse(response.isPresent());
     }
 
     @Test
@@ -83,10 +86,11 @@ class StackoverflowClientTest {
                         {"items":[{"answer_id":7,"creation_date":321,"body":"Answer","owner":{"display_name":"Jon"}}]}
                         """, MediaType.APPLICATION_JSON));
 
-        StackoverflowAnswerItemResponse response = client.getLatestAnswer(42L);
+        Optional<StackoverflowAnswerItemResponse> response = client.getLatestAnswer(42L);
 
-        assertEquals(7L, response.answerId());
-        assertEquals("Jon", response.owner().displayName());
+        assertTrue(response.isPresent());
+        assertEquals(7L, response.orElseThrow().answerId());
+        assertEquals("Jon", response.orElseThrow().owner().displayName());
     }
 
     @Test
@@ -99,22 +103,23 @@ class StackoverflowClientTest {
                         {"items":[{"comment_id":9,"creation_date":333,"body":"Comment","owner":{"display_name":"Kate"}}]}
                         """, MediaType.APPLICATION_JSON));
 
-        StackoverflowCommentItemResponse response = client.getLatestComment(42L);
+        Optional<StackoverflowCommentItemResponse> response = client.getLatestComment(42L);
 
-        assertEquals(9L, response.commentId());
-        assertEquals("Kate", response.owner().displayName());
+        assertTrue(response.isPresent());
+        assertEquals(9L, response.orElseThrow().commentId());
+        assertEquals("Kate", response.orElseThrow().owner().displayName());
     }
 
     @Test
-    void shouldReturnNullWhenAnswerListIsEmpty() {
+    void shouldReturnEmptyWhenAnswerListIsEmpty() {
         server.expect(
                         requestTo(
                                 "http://localhost/questions/42/answers?site=stackoverflow&key=key&access_token=token&filter=withbody&sort=creation&order=desc&pagesize=1"))
                 .andExpect(method(GET))
                 .andRespond(withSuccess("{\"items\":[]}", MediaType.APPLICATION_JSON));
 
-        StackoverflowAnswerItemResponse response = client.getLatestAnswer(42L);
+        Optional<StackoverflowAnswerItemResponse> response = client.getLatestAnswer(42L);
 
-        assertNull(response);
+        assertFalse(response.isPresent());
     }
 }

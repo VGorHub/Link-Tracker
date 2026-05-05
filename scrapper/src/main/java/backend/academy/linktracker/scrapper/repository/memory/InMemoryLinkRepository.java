@@ -1,17 +1,23 @@
-package backend.academy.linktracker.scrapper.repository;
+package backend.academy.linktracker.scrapper.repository.memory;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.Link;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 @ConditionalOnInMemoryAccess
 public class InMemoryLinkRepository implements LinkRepository {
+
+    private static final Comparator<Link> NEXT_BATCH_ORDER = Comparator.comparing(
+                    Link::getLastCheckedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparingLong(Link::getId);
 
     private final Map<Long, Link> linksById = new ConcurrentHashMap<>();
     private final Map<String, Long> linkIdsByUrl = new ConcurrentHashMap<>();
@@ -24,24 +30,7 @@ public class InMemoryLinkRepository implements LinkRepository {
     @Override
     public List<Link> claimNextBatch(int limit) {
         return linksById.values().stream()
-                .sorted((left, right) -> {
-                    if (left.getLastCheckedAt() == null && right.getLastCheckedAt() == null) {
-                        return Long.compare(left.getId(), right.getId());
-                    }
-                    if (left.getLastCheckedAt() == null) {
-                        return -1;
-                    }
-                    if (right.getLastCheckedAt() == null) {
-                        return 1;
-                    }
-
-                    int compareCheckedAt = left.getLastCheckedAt().compareTo(right.getLastCheckedAt());
-                    if (compareCheckedAt != 0) {
-                        return compareCheckedAt;
-                    }
-
-                    return Long.compare(left.getId(), right.getId());
-                })
+                .sorted(NEXT_BATCH_ORDER)
                 .limit(limit)
                 .toList();
     }

@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.client.StackoverflowClient;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowAnswerItemResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowCommentItemResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionItemResponse;
+import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.StackoverflowActivity;
@@ -27,12 +28,14 @@ public class StackoverflowLinkSourceChecker implements LinkSourceChecker {
     @Override
     public LinkCheckResult check(String previousSnapshot, ParsedLink parsedLink) {
         StackoverflowParsedLink stackoverflowParsedLink = (StackoverflowParsedLink) parsedLink;
-        StackoverflowQuestionItemResponse question =
-                stackoverflowClient.getQuestion(stackoverflowParsedLink.questionId());
+        long questionId = stackoverflowParsedLink.questionId();
+        StackoverflowQuestionItemResponse question = stackoverflowClient
+                .getQuestion(questionId)
+                .orElseThrow(() -> new ExternalClientException("StackOverflow не вернул данные по вопросу " + questionId));
         StackoverflowAnswerItemResponse answer =
-                stackoverflowClient.getLatestAnswer(stackoverflowParsedLink.questionId());
+                stackoverflowClient.getLatestAnswer(questionId).orElse(null);
         StackoverflowCommentItemResponse comment =
-                stackoverflowClient.getLatestComment(stackoverflowParsedLink.questionId());
+                stackoverflowClient.getLatestComment(questionId).orElse(null);
 
         StackoverflowActivity activity = selectLatestActivity(question, answer, comment);
         String snapshot = resolveSnapshot(question, activity);

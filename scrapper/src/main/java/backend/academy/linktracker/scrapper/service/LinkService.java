@@ -44,13 +44,12 @@ public class LinkService {
         telegramChatService.validateRegistered(chatId);
 
         Link link = linkRepository.findByUrl(request.getLink()).orElse(null);
-        if (hasSubscription(chatId, link)) {
-            throw new LinkAlreadyExistsException(request.getLink());
-        }
-
         if (link == null) {
             link = linkCheckerService.prepareNewLink(request.getLink());
             link = linkRepository.save(link);
+        }
+        if (hasSubscription(chatId, link)) {
+            throw new LinkAlreadyExistsException(request.getLink());
         }
 
         Subscription subscription = new Subscription(chatId, link.getId(), normalizeTags(request.getTags()));

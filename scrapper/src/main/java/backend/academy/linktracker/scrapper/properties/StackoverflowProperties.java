@@ -19,6 +19,9 @@ import org.springframework.validation.annotation.Validated;
 @NoArgsConstructor
 public class StackoverflowProperties {
 
+    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(10);
+
     @NotEmpty
     private String key;
 
@@ -26,8 +29,8 @@ public class StackoverflowProperties {
     private String accessToken;
 
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration connectTimeout = Duration.ofSeconds(3);
+    private Duration connectTimeout = DEFAULT_CONNECT_TIMEOUT;
 
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration readTimeout = Duration.ofSeconds(10);
+    private Duration readTimeout = DEFAULT_READ_TIMEOUT;
 }

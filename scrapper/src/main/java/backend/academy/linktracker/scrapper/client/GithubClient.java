@@ -6,7 +6,9 @@ import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.service.link.GithubParsedLink;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
@@ -20,44 +22,32 @@ public class GithubClient {
 
     private final RestClient githubRestClient;
 
-    public GithubRepositoryResponse getRepository(GithubParsedLink parsedLink) {
+    public Optional<GithubRepositoryResponse> getRepository(GithubParsedLink parsedLink) {
         GithubRepositoryResponse response = githubRestClient
                 .get()
-                .uri("/repos/{owner}/{repo}", parsedLink.owner(), parsedLink.repository())
+                .uri(ClientUriHelper.githubRepository(parsedLink))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
                     throw buildException(httpResponse);
                 })
                 .body(GithubRepositoryResponse.class);
 
-        if (response == null) {
-            throw new ExternalClientException("GitHub вернул пустой ответ.");
-        }
-
-        return response;
+        return Optional.ofNullable(response);
     }
 
-    public GithubIssueResponse getLatestIssueOrPullRequest(GithubParsedLink parsedLink) {
+    public Optional<GithubIssueResponse> getLatestIssueOrPullRequest(GithubParsedLink parsedLink) {
         List<GithubIssueResponse> response = githubRestClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/repos/{owner}/{repo}/issues")
-                        .queryParam("sort", "created")
-                        .queryParam("direction", "desc")
-                        .queryParam("per_page", 1)
-                        .queryParam("state", "all")
-                        .build(parsedLink.owner(), parsedLink.repository()))
+                .uri(ClientUriHelper.githubLatestIssueOrPullRequest(parsedLink))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
                     throw buildException(httpResponse);
                 })
-                .body(new org.springframework.core.ParameterizedTypeReference<>() {});
+                .body(new ParameterizedTypeReference<>() {});
 
-        if (response == null || response.isEmpty()) {
-            return null;
-        }
-
-        return response.getFirst();
+        return Optional.ofNullable(response)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
     }
 
     private ExternalClientException buildException(ClientHttpResponse response) throws IOException {
