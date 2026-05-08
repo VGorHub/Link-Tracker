@@ -1,7 +1,10 @@
-package backend.academy.linktracker.scrapper.repository;
+package backend.academy.linktracker.scrapper.repository.memory;
 
+import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.Link;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -9,7 +12,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnInMemoryAccess
 public class InMemoryLinkRepository implements LinkRepository {
+
+    private static final Comparator<Link> NEXT_BATCH_ORDER = Comparator.comparing(
+                    Link::getLastCheckedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparingLong(Link::getId);
 
     private final Map<Long, Link> linksById = new ConcurrentHashMap<>();
     private final Map<String, Long> linkIdsByUrl = new ConcurrentHashMap<>();
@@ -17,6 +25,11 @@ public class InMemoryLinkRepository implements LinkRepository {
     @Override
     public List<Link> findAll() {
         return new ArrayList<>(linksById.values());
+    }
+
+    @Override
+    public List<Link> claimNextBatch(int limit) {
+        return linksById.values().stream().sorted(NEXT_BATCH_ORDER).limit(limit).toList();
     }
 
     @Override

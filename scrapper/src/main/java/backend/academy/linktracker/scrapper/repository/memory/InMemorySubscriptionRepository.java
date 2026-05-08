@@ -1,6 +1,8 @@
-package backend.academy.linktracker.scrapper.repository;
+package backend.academy.linktracker.scrapper.repository.memory;
 
+import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnInMemoryAccess
 public class InMemorySubscriptionRepository implements SubscriptionRepository {
 
     private final Map<Long, Map<Long, Subscription>> subscriptionsByChatId = new ConcurrentHashMap<>();

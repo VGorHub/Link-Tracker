@@ -25,9 +25,9 @@ public class LinkCheckerService {
         }
     }
 
-    public Link prepareNewLink(long id, String url) {
+    public Link prepareNewLink(String url) {
         LinkSource source = linkParserService.detectSource(url);
-        return new Link(id, url, source, null, null);
+        return new Link(0L, url, source, null, null);
     }
 
     public LinkCheckResult check(Link link) {

@@ -33,9 +33,9 @@ class LinkCheckerServiceTest {
                 .thenReturn(LinkSource.GITHUB);
         LinkCheckerService service = new LinkCheckerService(linkParserService, List.of());
 
-        Link link = service.prepareNewLink(7L, "https://github.com/test-owner/test-repo");
+        Link link = service.prepareNewLink("https://github.com/test-owner/test-repo");
 
-        assertEquals(7L, link.getId());
+        assertEquals(0L, link.getId());
         assertEquals("https://github.com/test-owner/test-repo", link.getUrl());
         assertEquals(LinkSource.GITHUB, link.getSource());
     }

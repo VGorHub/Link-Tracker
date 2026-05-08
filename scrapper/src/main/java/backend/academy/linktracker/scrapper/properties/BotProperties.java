@@ -20,13 +20,16 @@ import org.springframework.validation.annotation.Validated;
 @NoArgsConstructor
 public class BotProperties {
 
+    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(5);
+
     @NotEmpty
     @URL
     private String baseUrl;
 
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration connectTimeout = Duration.ofSeconds(3);
+    private Duration connectTimeout = DEFAULT_CONNECT_TIMEOUT;
 
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration readTimeout = Duration.ofSeconds(5);
+    private Duration readTimeout = DEFAULT_READ_TIMEOUT;
 }
