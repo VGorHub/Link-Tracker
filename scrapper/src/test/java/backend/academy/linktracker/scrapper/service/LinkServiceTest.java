@@ -87,7 +87,7 @@ class LinkServiceTest {
         Link preparedLink = new Link(1L, url, LinkSource.GITHUB, null, null);
         doNothing().when(telegramChatService).validateRegistered(1L);
         when(linkRepository.findByUrl(url)).thenReturn(Optional.empty());
-        when(linkCheckerService.prepareNewLink(1L, url)).thenReturn(preparedLink);
+        when(linkCheckerService.prepareNewLink(url)).thenReturn(preparedLink);
         when(linkRepository.save(preparedLink)).thenReturn(preparedLink);
         when(linkRepository.findById(1L)).thenReturn(Optional.of(preparedLink));
         when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -116,7 +116,7 @@ class LinkServiceTest {
 
         assertThrows(LinkAlreadyExistsException.class, () -> service.addLink(1L, request));
 
-        verify(linkCheckerService, never()).prepareNewLink(any(Long.class), any(String.class));
+        verify(linkCheckerService, never()).prepareNewLink(any(String.class));
         verify(subscriptionRepository, never()).save(any(Subscription.class));
     }
 
@@ -134,7 +134,7 @@ class LinkServiceTest {
 
         ArgumentCaptor<Subscription> subscriptionCaptor = ArgumentCaptor.forClass(Subscription.class);
         verify(subscriptionRepository).save(subscriptionCaptor.capture());
-        verify(linkCheckerService, never()).prepareNewLink(any(Long.class), any(String.class));
+        verify(linkCheckerService, never()).prepareNewLink(any(String.class));
         assertEquals(7L, response.getId());
         assertEquals(2L, subscriptionCaptor.getValue().getChatId());
         assertEquals(7L, subscriptionCaptor.getValue().getLinkId());

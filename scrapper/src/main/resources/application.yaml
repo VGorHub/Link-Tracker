@@ -1,11 +1,27 @@
+# noinspection YAMLSchemaValidation
 server:
   port: 8081
 
 spring:
   application:
     name: scrapper
+  datasource:
+    url: ${SCRAPPER_DATASOURCE_URL:jdbc:postgresql://localhost:5432/link_tracker}
+    username: ${SCRAPPER_DATASOURCE_USERNAME:postgres}
+    password: ${SCRAPPER_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  jpa:
+    open-in-view: false
 
 app:
+  scheduler:
+    interval: 60s
+    batch-size: ${SCRAPPER_SCHEDULER_BATCH_SIZE:100}
+    parallelism: ${SCRAPPER_SCHEDULER_PARALLELISM:1}
+  database:
+    access-type: ${SCRAPPER_DATABASE_ACCESS_TYPE:SQL}
   bot:
     base-url: http://localhost:8080
     connect-timeout: 3s

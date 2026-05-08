@@ -1,10 +1,16 @@
 package backend.academy.linktracker.scrapper.client;
 
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowAnswerItemResponse;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowAnswersResponse;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowCommentItemResponse;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowCommentsResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionItemResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionsResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpResponse;
@@ -15,34 +21,61 @@ import org.springframework.web.client.RestClient;
 @RequiredArgsConstructor
 public class StackoverflowClient {
 
+    private static final String STACKOVERFLOW_SOURCE = "StackOverflow";
+
     private final RestClient stackoverflowRestClient;
     private final StackoverflowProperties stackoverflowProperties;
 
-    public StackoverflowQuestionItemResponse getQuestion(long questionId) {
+    public Optional<StackoverflowQuestionItemResponse> getQuestion(long questionId) {
         StackoverflowQuestionsResponse response = stackoverflowRestClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/questions/{id}")
-                        .queryParam("site", "stackoverflow")
-                        .queryParam("key", stackoverflowProperties.getKey())
-                        .queryParam("access_token", stackoverflowProperties.getAccessToken())
-                        .queryParam("filter", "default")
-                        .build(questionId))
+                .uri(ClientUriHelper.stackoverflowQuestion(questionId, stackoverflowProperties))
                 .retrieve()
-                .onStatus(HttpStatusCode::isError, (request, httpResponse) -> {
-                    throw buildException(httpResponse, "StackOverflow");
+                .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
+                    throw buildException(httpResponse);
                 })
                 .body(StackoverflowQuestionsResponse.class);
 
-        if (response == null || response.items() == null || response.items().isEmpty()) {
-            throw new ExternalClientException("StackOverflow не вернул данные по вопросу " + questionId);
-        }
-
-        return response.items().getFirst();
+        return Optional.ofNullable(response)
+                .map(StackoverflowQuestionsResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
     }
 
-    private ExternalClientException buildException(ClientHttpResponse response, String source) throws IOException {
-        return new ExternalClientException("Ошибка при обращении к " + source + ". HTTP status: "
+    public Optional<StackoverflowAnswerItemResponse> getLatestAnswer(long questionId) {
+        StackoverflowAnswersResponse response = stackoverflowRestClient
+                .get()
+                .uri(ClientUriHelper.stackoverflowLatestAnswer(questionId, stackoverflowProperties))
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
+                    throw buildException(httpResponse);
+                })
+                .body(StackoverflowAnswersResponse.class);
+
+        return Optional.ofNullable(response)
+                .map(StackoverflowAnswersResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
+    }
+
+    public Optional<StackoverflowCommentItemResponse> getLatestComment(long questionId) {
+        StackoverflowCommentsResponse response = stackoverflowRestClient
+                .get()
+                .uri(ClientUriHelper.stackoverflowLatestComment(questionId, stackoverflowProperties))
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, (ignoredRequest, httpResponse) -> {
+                    throw buildException(httpResponse);
+                })
+                .body(StackoverflowCommentsResponse.class);
+
+        return Optional.ofNullable(response)
+                .map(StackoverflowCommentsResponse::items)
+                .filter(items -> !items.isEmpty())
+                .map(List::getFirst);
+    }
+
+    private ExternalClientException buildException(ClientHttpResponse response) throws IOException {
+        return new ExternalClientException("Ошибка при обращении к " + STACKOVERFLOW_SOURCE + ". HTTP status: "
                 + response.getStatusCode().value());
     }
 }

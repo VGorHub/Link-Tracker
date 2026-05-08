@@ -1,9 +1,12 @@
 package backend.academy.linktracker.scrapper.service.checker;
 
 import backend.academy.linktracker.scrapper.client.GithubClient;
+import backend.academy.linktracker.scrapper.dto.github.GithubIssueResponse;
 import backend.academy.linktracker.scrapper.dto.github.GithubRepositoryResponse;
+import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
 import backend.academy.linktracker.scrapper.model.LinkSource;
+import backend.academy.linktracker.scrapper.service.UpdateDescriptionFormatter;
 import backend.academy.linktracker.scrapper.service.link.GithubParsedLink;
 import backend.academy.linktracker.scrapper.service.link.ParsedLink;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +26,19 @@ public class GithubLinkSourceChecker implements LinkSourceChecker {
     @Override
     public LinkCheckResult check(String previousSnapshot, ParsedLink parsedLink) {
         GithubParsedLink githubParsedLink = (GithubParsedLink) parsedLink;
-        GithubRepositoryResponse response = githubClient.getRepository(githubParsedLink);
+        GithubRepositoryResponse repository = githubClient
+                .getRepository(githubParsedLink)
+                .orElseThrow(() -> new ExternalClientException("GitHub вернул пустой ответ."));
+        GithubIssueResponse issue =
+                githubClient.getLatestIssueOrPullRequest(githubParsedLink).orElse(null);
+        if (issue == null) {
+            return new LinkCheckResult(repository.updatedAt(), "Изменений в GitHub repository не найдено.", false);
+        }
 
-        String snapshot = response.updatedAt();
+        String snapshot = buildSnapshot(issue);
         boolean updated = isUpdated(previousSnapshot, snapshot);
-
-        String description = updated
-                ? "GitHub repository updated at " + response.updatedAt()
-                : "Изменений в GitHub repository не найдено.";
+        String description =
+                updated ? UpdateDescriptionFormatter.formatGithub(issue) : "Изменений в GitHub repository не найдено.";
 
         return new LinkCheckResult(snapshot, description, updated);
     }
@@ -45,5 +53,9 @@ public class GithubLinkSourceChecker implements LinkSourceChecker {
         }
 
         return !previousSnapshot.equals(currentSnapshot);
+    }
+
+    private String buildSnapshot(GithubIssueResponse issue) {
+        return (issue.isPullRequest() ? "pr:" : "issue:") + issue.id();
     }
 }
