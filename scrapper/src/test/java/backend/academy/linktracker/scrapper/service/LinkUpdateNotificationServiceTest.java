@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
@@ -27,7 +26,7 @@ class LinkUpdateNotificationServiceTest {
     private SubscriptionRepository subscriptionRepository;
 
     @Mock
-    private BotClient botClient;
+    private LinkUpdateSender linkUpdateSender;
 
     @InjectMocks
     private LinkUpdateNotificationService service;
@@ -39,7 +38,7 @@ class LinkUpdateNotificationServiceTest {
 
         service.notifyAboutUpdate(link, "updated");
 
-        verify(botClient, never()).sendUpdate(any(LinkUpdateRequest.class));
+        verify(linkUpdateSender, never()).sendUpdate(any(LinkUpdateRequest.class));
     }
 
     @Test
@@ -50,7 +49,7 @@ class LinkUpdateNotificationServiceTest {
         service.notifyAboutUpdate(link, "repository updated");
 
         ArgumentCaptor<LinkUpdateRequest> requestCaptor = ArgumentCaptor.forClass(LinkUpdateRequest.class);
-        verify(botClient).sendUpdate(requestCaptor.capture());
+        verify(linkUpdateSender).sendUpdate(requestCaptor.capture());
         assertEquals(1L, requestCaptor.getValue().getId());
         assertEquals(
                 "https://github.com/test-owner/test-repo",

@@ -1,7 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
@@ -13,7 +12,7 @@ import org.springframework.stereotype.Service;
 public class LinkUpdateNotificationService {
 
     private final SubscriptionRepository subscriptionRepository;
-    private final BotClient botClient;
+    private final LinkUpdateSender linkUpdateSender;
 
     public void notifyAboutUpdate(Link link, String description) {
         List<Long> chatIds = subscriptionRepository.findChatIdsByLinkId(link.getId());
@@ -24,6 +23,6 @@ public class LinkUpdateNotificationService {
 
         LinkUpdateRequest request = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
 
-        botClient.sendUpdate(request);
+        linkUpdateSender.sendUpdate(request);
     }
 }
