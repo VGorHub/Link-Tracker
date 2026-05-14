@@ -4,6 +4,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.scrapper.properties.NotificationProperties;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import org.apache.kafka.clients.producer.RecordMetadata;
@@ -13,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
-import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class KafkaLinkUpdateSenderTest {
@@ -31,8 +31,9 @@ class KafkaLinkUpdateSenderTest {
     void shouldSendLinkUpdateToConfiguredTopicWithLinkIdKey() {
         LinkUpdateRequest request = new LinkUpdateRequest(
                 42L, "https://github.com/example/repo", "repository updated", List.of(123456789L));
-        KafkaLinkUpdateSender sender = new KafkaLinkUpdateSender(kafkaTemplate);
-        ReflectionTestUtils.setField(sender, "topic", "link-updates");
+        NotificationProperties properties = new NotificationProperties();
+        properties.getKafka().setTopic("link-updates");
+        KafkaLinkUpdateSender sender = new KafkaLinkUpdateSender(kafkaTemplate, properties);
 
         when(sendResult.getRecordMetadata()).thenReturn(recordMetadata);
         when(recordMetadata.topic()).thenReturn("link-updates");
