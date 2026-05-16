@@ -5,6 +5,8 @@ server:
 spring:
   application:
     name: scrapper
+  cache:
+    type: ${SCRAPPER_CACHE_TYPE:redis}
   datasource:
     url: ${SCRAPPER_DATASOURCE_URL:jdbc:postgresql://localhost:5432/link_tracker}
     username: ${SCRAPPER_DATASOURCE_USERNAME:postgres}
@@ -37,10 +39,9 @@ app:
   database:
     access-type: ${SCRAPPER_DATABASE_ACCESS_TYPE:SQL}
   cache:
-    links:
-      enabled: ${SCRAPPER_LINKS_CACHE_ENABLED:true}
-      key-prefix: ${SCRAPPER_LINKS_CACHE_KEY_PREFIX:links}
-      ttl: ${SCRAPPER_LINKS_CACHE_TTL:10m}
+    default-ttl: ${SCRAPPER_CACHE_DEFAULT_TTL:10m}
+    ttl:
+      links-by-chat: ${SCRAPPER_LINKS_BY_CHAT_CACHE_TTL:10m}
   notification:
     transport: ${SCRAPPER_NOTIFICATION_TRANSPORT:kafka}
     kafka:
