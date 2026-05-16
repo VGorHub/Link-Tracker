@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
+import backend.academy.linktracker.scrapper.configuration.cache.CacheNames;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyRegisteredException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -9,6 +10,7 @@ import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +31,7 @@ public class TelegramChatService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.LINKS_BY_CHAT, key = "#chatId")
     public void delete(long chatId) {
         if (!telegramChatRepository.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);

@@ -4,6 +4,7 @@ import backend.academy.linktracker.api.dto.AddLinkRequest;
 import backend.academy.linktracker.api.dto.LinkResponse;
 import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
+import backend.academy.linktracker.scrapper.configuration.cache.CacheNames;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
@@ -14,6 +15,8 @@ import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,7 @@ public class LinkService {
     private final LinkCheckerService linkCheckerService;
 
     @Transactional
+    @Cacheable(cacheNames = CacheNames.LINKS_BY_CHAT, key = "#chatId", condition = "#tag == null || #tag.isBlank()")
     public ListLinksResponse getAllLinks(long chatId, String tag) {
         telegramChatService.validateRegistered(chatId);
 
@@ -39,6 +43,7 @@ public class LinkService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.LINKS_BY_CHAT, key = "#chatId")
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
@@ -57,6 +62,7 @@ public class LinkService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.LINKS_BY_CHAT, key = "#chatId")
     public LinkResponse removeLink(long chatId, RemoveLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 

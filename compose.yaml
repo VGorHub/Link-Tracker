@@ -19,6 +19,140 @@ services:
       retries: 10
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
+  valkey1:
+    image: valkey/valkey:9-alpine
+    container_name: valkey1
+    network_mode: host
+    command:
+      - valkey-server
+      - --port
+      - "6379"
+      - --bind
+      - 127.0.0.1
+      - --protected-mode
+      - "no"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-port
+      - "16379"
+      - --cluster-announce-ip
+      - 127.0.0.1
+      - --cluster-announce-port
+      - "6379"
+      - --cluster-announce-bus-port
+      - "16379"
+      - --appendonly
+      - "yes"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-p", "6379", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - valkey1-data:/data
+
+  valkey2:
+    image: valkey/valkey:9-alpine
+    container_name: valkey2
+    network_mode: host
+    command:
+      - valkey-server
+      - --port
+      - "6380"
+      - --bind
+      - 127.0.0.1
+      - --protected-mode
+      - "no"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-port
+      - "16380"
+      - --cluster-announce-ip
+      - 127.0.0.1
+      - --cluster-announce-port
+      - "6380"
+      - --cluster-announce-bus-port
+      - "16380"
+      - --appendonly
+      - "yes"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-p", "6380", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - valkey2-data:/data
+
+  valkey3:
+    image: valkey/valkey:9-alpine
+    container_name: valkey3
+    network_mode: host
+    command:
+      - valkey-server
+      - --port
+      - "6381"
+      - --bind
+      - 127.0.0.1
+      - --protected-mode
+      - "no"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-port
+      - "16381"
+      - --cluster-announce-ip
+      - 127.0.0.1
+      - --cluster-announce-port
+      - "6381"
+      - --cluster-announce-bus-port
+      - "16381"
+      - --appendonly
+      - "yes"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-p", "6381", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - valkey3-data:/data
+
+  valkey-cluster-init:
+    image: valkey/valkey:9-alpine
+    container_name: valkey-cluster-init
+    network_mode: host
+    depends_on:
+      valkey1:
+        condition: service_healthy
+      valkey2:
+        condition: service_healthy
+      valkey3:
+        condition: service_healthy
+    command: |
+      sh -ec '
+        if valkey-cli -p 6379 cluster info | grep -q "cluster_state:ok"; then
+          echo "Valkey cluster is already initialized"
+          exit 0
+        fi
+
+        printf "yes\n" | valkey-cli --cluster create \
+          127.0.0.1:6379 \
+          127.0.0.1:6380 \
+          127.0.0.1:6381 \
+          --cluster-replicas 0
+      '
+
   kafka1:
     image: confluentinc/cp-kafka:7.8.0
     hostname: kafka1
@@ -143,9 +277,11 @@ services:
       - kafka-net
 volumes:
   postgres-data:
+  valkey1-data:
+  valkey2-data:
+  valkey3-data:
   kafka1-data:
   kafka2-data:
   kafka3-data:
   kafka-init:
-
 
