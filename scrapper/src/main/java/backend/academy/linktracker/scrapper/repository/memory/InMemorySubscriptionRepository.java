@@ -1,7 +1,10 @@
 package backend.academy.linktracker.scrapper.repository.memory;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
+import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +17,13 @@ import org.springframework.stereotype.Repository;
 @ConditionalOnInMemoryAccess
 public class InMemorySubscriptionRepository implements SubscriptionRepository {
 
+    private final LinkRepository linkRepository;
     private final Map<Long, Map<Long, Subscription>> subscriptionsByChatId = new ConcurrentHashMap<>();
     private final Map<Long, Map<Long, Subscription>> subscriptionsByLinkId = new ConcurrentHashMap<>();
+
+    public InMemorySubscriptionRepository(LinkRepository linkRepository) {
+        this.linkRepository = linkRepository;
+    }
 
     @Override
     public Subscription save(Subscription subscription) {
@@ -38,6 +46,16 @@ public class InMemorySubscriptionRepository implements SubscriptionRepository {
     public List<Subscription> findAllByChatId(long chatId) {
         return new ArrayList<>(
                 subscriptionsByChatId.getOrDefault(chatId, Map.of()).values());
+    }
+
+    @Override
+    public List<TrackedLink> findTrackedLinksByChatId(long chatId) {
+        return findAllByChatId(chatId).stream()
+                .map(subscription -> linkRepository
+                        .findById(subscription.getLinkId())
+                        .map(link -> new TrackedLink(link.getId(), link.getUrl(), subscription.getTags()))
+                        .orElseThrow(() -> new LinkNotFoundException(subscription.getLinkId())))
+                .toList();
     }
 
     @Override

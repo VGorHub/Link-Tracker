@@ -9,6 +9,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
@@ -45,6 +46,10 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
         assertTrue(linkRepository.findByUrl("https://github.com/test/orm-repo").isPresent());
         assertTrue(
                 subscriptionRepository.findByChatIdAndLinkId(456L, link.getId()).isPresent());
+        List<TrackedLink> trackedLinks = subscriptionRepository.findTrackedLinksByChatId(456L);
+        assertEquals(1, trackedLinks.size());
+        assertEquals("https://github.com/test/orm-repo", trackedLinks.getFirst().url());
+        assertEquals(List.of("hibernate", "jpa"), trackedLinks.getFirst().tags());
         assertEquals(
                 List.of("hibernate", "jpa"),
                 subscription.getTags().stream().sorted().toList());

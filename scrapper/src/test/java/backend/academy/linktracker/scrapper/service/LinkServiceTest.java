@@ -16,6 +16,7 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
@@ -47,14 +48,11 @@ class LinkServiceTest {
 
     @Test
     void shouldReturnAllLinksForChat() {
-        Link firstLink = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
-        Link secondLink = new Link(2L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null);
         doNothing().when(telegramChatService).validateRegistered(1L);
-        when(subscriptionRepository.findAllByChatId(1L))
+        when(subscriptionRepository.findTrackedLinksByChatId(1L))
                 .thenReturn(List.of(
-                        new Subscription(1L, 1L, List.of("java")), new Subscription(1L, 2L, List.of("backend"))));
-        when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
-        when(linkRepository.findById(2L)).thenReturn(Optional.of(secondLink));
+                        new TrackedLink(1L, "https://github.com/test-owner/test-repo", List.of("java")),
+                        new TrackedLink(2L, "https://stackoverflow.com/questions/1", List.of("backend"))));
 
         ListLinksResponse response = service.getAllLinks(1L);
 
@@ -65,14 +63,13 @@ class LinkServiceTest {
 
     @Test
     void shouldFilterLinksByTag() {
-        Link firstLink = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
         doNothing().when(telegramChatService).validateRegistered(1L);
-        when(subscriptionRepository.findAllByChatId(1L))
+        when(subscriptionRepository.findTrackedLinksByChatId(1L))
                 .thenReturn(List.of(
-                        new Subscription(1L, 1L, List.of("java")), new Subscription(1L, 2L, List.of("backend"))));
-        when(linkRepository.findById(1L)).thenReturn(Optional.of(firstLink));
+                        new TrackedLink(1L, "https://github.com/test-owner/test-repo", List.of("java")),
+                        new TrackedLink(2L, "https://stackoverflow.com/questions/1", List.of("backend"))));
 
-        ListLinksResponse response = service.getAllLinks(1L, "java");
+        ListLinksResponse response = service.getAllLinks(1L, " java ");
 
         assertEquals(1, response.getSize());
         assertEquals(
@@ -89,7 +86,6 @@ class LinkServiceTest {
         when(linkRepository.findByUrl(url)).thenReturn(Optional.empty());
         when(linkCheckerService.prepareNewLink(url)).thenReturn(preparedLink);
         when(linkRepository.save(preparedLink)).thenReturn(preparedLink);
-        when(linkRepository.findById(1L)).thenReturn(Optional.of(preparedLink));
         when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         LinkResponse response = service.addLink(1L, new AddLinkRequest(url).tags(List.of(" java ", "", "sdk", "java")));
@@ -126,7 +122,6 @@ class LinkServiceTest {
         Link existingLink = new Link(7L, url, LinkSource.GITHUB, null, null);
         doNothing().when(telegramChatService).validateRegistered(2L);
         when(linkRepository.findByUrl(url)).thenReturn(Optional.of(existingLink));
-        when(linkRepository.findById(7L)).thenReturn(Optional.of(existingLink));
         when(subscriptionRepository.findByChatIdAndLinkId(2L, 7L)).thenReturn(Optional.empty());
         when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
 

@@ -8,6 +8,7 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
@@ -31,8 +32,8 @@ public class LinkService {
     public ListLinksResponse getAllLinks(long chatId, String tag) {
         telegramChatService.validateRegistered(chatId);
 
-        List<LinkResponse> links = subscriptionRepository.findAllByChatId(chatId).stream()
-                .filter(subscription -> matchesTag(subscription, tag))
+        List<LinkResponse> links = subscriptionRepository.findTrackedLinksByChatId(chatId).stream()
+                .filter(trackedLink -> matchesTag(trackedLink, tag))
                 .map(this::toResponse)
                 .toList();
 
@@ -43,11 +44,10 @@ public class LinkService {
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
-        Link link = linkRepository.findByUrl(request.getLink()).orElse(null);
-        if (link == null) {
-            link = linkCheckerService.prepareNewLink(request.getLink());
-            link = linkRepository.save(link);
-        }
+        Link link = linkRepository
+                .findByUrl(request.getLink())
+                .orElseGet(() -> linkRepository.save(linkCheckerService.prepareNewLink(request.getLink())));
+
         if (hasSubscription(chatId, link)) {
             throw new LinkAlreadyExistsException(request.getLink());
         }
@@ -55,7 +55,7 @@ public class LinkService {
         Subscription subscription = new Subscription(chatId, link.getId(), normalizeTags(request.getTags()));
         subscriptionRepository.save(subscription);
 
-        return toResponse(subscription);
+        return toResponse(link, subscription);
     }
 
     @Transactional
@@ -90,24 +90,20 @@ public class LinkService {
                 .toList();
     }
 
-    private LinkResponse toResponse(Subscription subscription) {
-        Link link = linkRepository
-                .findById(subscription.getLinkId())
-                .orElseThrow(() -> new LinkNotFoundException(subscription.getLinkId()));
-
-        return toResponse(link, subscription);
-    }
-
     private LinkResponse toResponse(Link link, Subscription subscription) {
         return new LinkResponse(link.getId(), link.getUrl()).tags(subscription.getTags());
     }
 
-    private boolean matchesTag(Subscription subscription, String tag) {
+    private LinkResponse toResponse(TrackedLink trackedLink) {
+        return new LinkResponse(trackedLink.id(), trackedLink.url()).tags(trackedLink.tags());
+    }
+
+    private boolean matchesTag(TrackedLink trackedLink, String tag) {
         if (tag == null || tag.isBlank()) {
             return true;
         }
 
-        return subscription.getTags() != null && subscription.getTags().contains(tag.trim());
+        return trackedLink.tags().contains(tag.trim());
     }
 
     private boolean hasSubscription(long chatId, Link link) {

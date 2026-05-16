@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -31,6 +32,10 @@ final class SqlRepositorySupport {
 
     static Subscription mapSubscription(ResultSet rs) throws SQLException {
         return new Subscription(rs.getLong("telegram_chat_id"), rs.getLong("link_id"), mapTags(rs.getArray("tags")));
+    }
+
+    static TrackedLink mapTrackedLink(ResultSet rs) throws SQLException {
+        return new TrackedLink(rs.getLong("id"), rs.getString("url"), mapTags(rs.getArray("tags")));
     }
 
     private static Instant toInstant(Timestamp timestamp) {

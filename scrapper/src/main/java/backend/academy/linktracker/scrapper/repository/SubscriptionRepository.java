@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.repository;
 
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +12,8 @@ public interface SubscriptionRepository {
     Optional<Subscription> findByChatIdAndLinkId(long chatId, long linkId);
 
     List<Subscription> findAllByChatId(long chatId);
+
+    List<TrackedLink> findTrackedLinksByChatId(long chatId);
 
     List<Subscription> findAllByLinkId(long linkId);
 

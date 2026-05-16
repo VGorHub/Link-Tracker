@@ -6,6 +6,7 @@ import backend.academy.linktracker.scrapper.entity.orm.OrmTelegramChatEntity;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,6 +32,11 @@ final class OrmRepositoryMapper {
         List<String> tags = entity.getTags().stream().sorted().toList();
         return new Subscription(
                 entity.getChat().getTelegramChatId(), entity.getLink().getId(), tags);
+    }
+
+    static TrackedLink toTrackedLink(OrmSubscriptionEntity entity) {
+        List<String> tags = entity.getTags().stream().sorted().toList();
+        return new TrackedLink(entity.getLink().getId(), entity.getLink().getUrl(), tags);
     }
 
     static OrmTelegramChatEntity toEntity(TelegramChat chat) {

@@ -10,6 +10,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
@@ -45,6 +46,10 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
         assertTrue(linkRepository.findByUrl("https://github.com/test/repo").isPresent());
         assertTrue(
                 subscriptionRepository.findByChatIdAndLinkId(123L, link.getId()).isPresent());
+        List<TrackedLink> trackedLinks = subscriptionRepository.findTrackedLinksByChatId(123L);
+        assertEquals(1, trackedLinks.size());
+        assertEquals("https://github.com/test/repo", trackedLinks.getFirst().url());
+        assertEquals(List.of("backend", "java"), trackedLinks.getFirst().tags());
         assertEquals(
                 List.of("backend", "java"),
                 subscription.getTags().stream().sorted().toList());
