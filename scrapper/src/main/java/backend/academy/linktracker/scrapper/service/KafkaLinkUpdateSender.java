@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.scrapper.properties.NotificationProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
@@ -15,13 +15,12 @@ import org.springframework.stereotype.Component;
 public class KafkaLinkUpdateSender implements LinkUpdateSender {
 
     private final KafkaTemplate<String, LinkUpdateRequest> kafkaTemplate;
-
-    @Value("${app.notification.kafka.topic}")
-    private String topic;
+    private final NotificationProperties notificationProperties;
 
     @Override
     public void sendUpdate(LinkUpdateRequest request) {
         String key = String.valueOf(request.getId());
+        String topic = notificationProperties.getKafka().getTopic();
 
         kafkaTemplate.send(topic, key, request).whenComplete((result, exception) -> {
             if (exception != null) {
