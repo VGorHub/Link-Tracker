@@ -25,10 +25,7 @@ public class LinkService {
     private final SubscriptionRepository subscriptionRepository;
     private final LinkCheckerService linkCheckerService;
 
-    public ListLinksResponse getAllLinks(long chatId) {
-        return getAllLinks(chatId, null);
-    }
-
+    @Transactional
     public ListLinksResponse getAllLinks(long chatId, String tag) {
         telegramChatService.validateRegistered(chatId);
 

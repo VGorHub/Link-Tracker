@@ -54,7 +54,7 @@ class LinkServiceTest {
                         new TrackedLink(1L, "https://github.com/test-owner/test-repo", List.of("java")),
                         new TrackedLink(2L, "https://stackoverflow.com/questions/1", List.of("backend"))));
 
-        ListLinksResponse response = service.getAllLinks(1L);
+        ListLinksResponse response = service.getAllLinks(1L, null);
 
         assertEquals(2, response.getSize());
         assertEquals(List.of("java"), response.getLinks().getFirst().getTags());
