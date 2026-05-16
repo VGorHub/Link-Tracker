@@ -12,6 +12,7 @@ import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,9 +42,9 @@ public class LinkService {
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         telegramChatService.validateRegistered(chatId);
 
-        Link link = linkRepository
+        Link link = Objects.requireNonNull(linkRepository
                 .findByUrl(request.getLink())
-                .orElseGet(() -> linkRepository.save(linkCheckerService.prepareNewLink(request.getLink())));
+                .orElseGet(() -> linkRepository.save(linkCheckerService.prepareNewLink(request.getLink()))));
 
         if (hasSubscription(chatId, link)) {
             throw new LinkAlreadyExistsException(request.getLink());
