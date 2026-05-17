@@ -39,6 +39,8 @@ public class RedisCacheConfig {
                 .serializeKeysWith(
                         RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(
-                        GenericJacksonJsonRedisSerializer.builder().build()));
+                        GenericJacksonJsonRedisSerializer.builder()
+                                .enableUnsafeDefaultTyping()
+                                .build()));
     }
 }

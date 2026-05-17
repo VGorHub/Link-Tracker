@@ -23,13 +23,15 @@ services:
   valkey1:
     image: valkey/valkey:9-alpine
     container_name: valkey1
-    network_mode: host
+    ports:
+      - "6379:6379"
+      - "16379:16379"
     command:
       - valkey-server
       - --port
       - "6379"
       - --bind
-      - 127.0.0.1
+      - 0.0.0.0
       - --protected-mode
       - "no"
       - --cluster-enabled
@@ -41,7 +43,7 @@ services:
       - --cluster-port
       - "16379"
       - --cluster-announce-ip
-      - 127.0.0.1
+      - ${VALKEY_CLUSTER_ANNOUNCE_IP:-127.0.0.1}
       - --cluster-announce-port
       - "6379"
       - --cluster-announce-bus-port
@@ -59,13 +61,15 @@ services:
   valkey2:
     image: valkey/valkey:9-alpine
     container_name: valkey2
-    network_mode: host
+    ports:
+      - "6380:6380"
+      - "16380:16380"
     command:
       - valkey-server
       - --port
       - "6380"
       - --bind
-      - 127.0.0.1
+      - 0.0.0.0
       - --protected-mode
       - "no"
       - --cluster-enabled
@@ -77,7 +81,7 @@ services:
       - --cluster-port
       - "16380"
       - --cluster-announce-ip
-      - 127.0.0.1
+      - ${VALKEY_CLUSTER_ANNOUNCE_IP:-127.0.0.1}
       - --cluster-announce-port
       - "6380"
       - --cluster-announce-bus-port
@@ -95,13 +99,15 @@ services:
   valkey3:
     image: valkey/valkey:9-alpine
     container_name: valkey3
-    network_mode: host
+    ports:
+      - "6381:6381"
+      - "16381:16381"
     command:
       - valkey-server
       - --port
       - "6381"
       - --bind
-      - 127.0.0.1
+      - 0.0.0.0
       - --protected-mode
       - "no"
       - --cluster-enabled
@@ -113,7 +119,7 @@ services:
       - --cluster-port
       - "16381"
       - --cluster-announce-ip
-      - 127.0.0.1
+      - ${VALKEY_CLUSTER_ANNOUNCE_IP:-127.0.0.1}
       - --cluster-announce-port
       - "6381"
       - --cluster-announce-bus-port
@@ -131,7 +137,6 @@ services:
   valkey-cluster-init:
     image: valkey/valkey:9-alpine
     container_name: valkey-cluster-init
-    network_mode: host
     depends_on:
       valkey1:
         condition: service_healthy
@@ -147,9 +152,9 @@ services:
         fi
 
         printf "yes\n" | valkey-cli --cluster create \
-          127.0.0.1:6379 \
-          127.0.0.1:6380 \
-          127.0.0.1:6381 \
+          valkey1:6379 \
+          valkey2:6380 \
+          valkey3:6381 \
           --cluster-replicas 0
       '
 
@@ -284,4 +289,3 @@ volumes:
   kafka2-data:
   kafka3-data:
   kafka-init:
-
