@@ -6,6 +6,11 @@ spring:
     name: bot
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9094,localhost:9096}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
     consumer:
       group-id: ${BOT_KAFKA_CONSUMER_GROUP:link-tracker-bot}
       auto-offset-reset: earliest
@@ -30,3 +35,7 @@ app:
   notification:
     kafka:
       topic: ${BOT_NOTIFICATION_KAFKA_TOPIC:link-updates}
+      consumer:
+        retry-interval: ${BOT_NOTIFICATION_KAFKA_RETRY_INTERVAL:1s}
+        max-retry-attempts: ${BOT_NOTIFICATION_KAFKA_MAX_RETRY_ATTEMPTS:3}
+        dlt-suffix: ${BOT_NOTIFICATION_KAFKA_DLT_SUFFIX:.DLT}
