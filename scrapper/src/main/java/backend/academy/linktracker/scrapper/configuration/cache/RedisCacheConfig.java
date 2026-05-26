@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.configuration.cache;
 
+import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.scrapper.properties.CacheProperties;
 import java.time.Duration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -8,22 +9,21 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
-import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
+import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 @EnableCaching
+@ConditionalOnProperty(prefix = "spring.cache", name = "type", havingValue = "redis", matchIfMissing = true)
 public class RedisCacheConfig {
 
     @Bean
-    @ConditionalOnProperty(prefix = "spring.cache", name = "type", havingValue = "redis", matchIfMissing = true)
     public RedisCacheConfiguration redisCacheConfiguration(CacheProperties properties) {
         return redisCacheConfiguration(properties.getDefaultTtl());
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "spring.cache", name = "type", havingValue = "redis", matchIfMissing = true)
     public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(
             CacheProperties properties, RedisCacheConfiguration redisCacheConfiguration) {
         return builder -> properties
@@ -39,8 +39,6 @@ public class RedisCacheConfig {
                 .serializeKeysWith(
                         RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(
-                        GenericJacksonJsonRedisSerializer.builder()
-                                .enableUnsafeDefaultTyping()
-                                .build()));
+                        new JacksonJsonRedisSerializer<>(ListLinksResponse.class)));
     }
 }

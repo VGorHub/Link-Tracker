@@ -22,7 +22,7 @@ import org.springframework.validation.annotation.Validated;
 public class CacheProperties {
 
     @NotNull
-    @DurationUnit(ChronoUnit.MILLIS)
+    @DurationUnit(ChronoUnit.MINUTES)
     private Duration defaultTtl = Duration.ofMinutes(10);
 
     private Map<String, @NotNull Duration> ttl = new LinkedHashMap<>();
