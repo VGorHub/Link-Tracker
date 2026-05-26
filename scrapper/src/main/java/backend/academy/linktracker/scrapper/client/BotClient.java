@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 @Slf4j
 @Component
@@ -18,15 +19,19 @@ public class BotClient {
     private final RestClient botRestClient;
 
     public void sendUpdate(LinkUpdateRequest request) {
-        botRestClient
-                .post()
-                .uri("/updates")
-                .body(request)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (clientRequest, clientResponse) -> {
-                    throw buildException(clientResponse);
-                })
-                .toBodilessEntity();
+        try {
+            botRestClient
+                    .post()
+                    .uri("/updates")
+                    .body(request)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (clientRequest, clientResponse) -> {
+                        throw buildException(clientResponse);
+                    })
+                    .toBodilessEntity();
+        } catch (RestClientException exception) {
+            throw new BotClientException("Ошибка при отправке обновления в bot", exception);
+        }
 
         log.atInfo()
                 .addKeyValue("linkId", request.getId())

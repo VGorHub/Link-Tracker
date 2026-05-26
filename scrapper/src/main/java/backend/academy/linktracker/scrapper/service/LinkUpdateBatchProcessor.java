@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
+import backend.academy.linktracker.scrapper.exception.BotClientException;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkCheckResult;
@@ -16,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class LinkUpdateBatchProcessor {
+
+    private static final String LINK_ID_KEY = "linkId";
 
     private final LinkRepository linkRepository;
     private final LinkCheckerService linkCheckerService;
@@ -36,12 +39,18 @@ public class LinkUpdateBatchProcessor {
             processLink(link);
         } catch (ExternalClientException exception) {
             log.atWarn()
-                    .addKeyValue("linkId", link.getId())
+                    .addKeyValue(LINK_ID_KEY, link.getId())
                     .addKeyValue("url", link.getUrl())
                     .log("Failed to check external link: {}", exception.getMessage());
+        } catch (BotClientException exception) {
+            log.atError()
+                    .addKeyValue(LINK_ID_KEY, link.getId())
+                    .addKeyValue("url", link.getUrl())
+                    .setCause(exception)
+                    .log("Failed to send link update notification");
         } catch (Exception exception) {
             log.atError()
-                    .addKeyValue("linkId", link.getId())
+                    .addKeyValue(LINK_ID_KEY, link.getId())
                     .addKeyValue("url", link.getUrl())
                     .setCause(exception)
                     .log("Unexpected error during link checking");

@@ -136,8 +136,20 @@ services:
           --config min.insync.replicas=2
 
         kafka-topics --bootstrap-server kafka1:9092 \
+          --create \
+          --if-not-exists \
+          --topic link-updates.DLT \
+          --partitions 1 \
+          --replication-factor 3 \
+          --config min.insync.replicas=2
+
+        kafka-topics --bootstrap-server kafka1:9092 \
           --describe \
           --topic link-updates
+
+        kafka-topics --bootstrap-server kafka1:9092 \
+          --describe \
+          --topic link-updates.DLT
       '
     networks:
       - kafka-net
@@ -147,5 +159,4 @@ volumes:
   kafka2-data:
   kafka3-data:
   kafka-init:
-
 
