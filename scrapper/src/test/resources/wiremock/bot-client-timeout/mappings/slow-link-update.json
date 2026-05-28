@@ -1,0 +1,10 @@
+{
+    "request": {
+        "method": "POST",
+        "url": "/updates"
+    },
+    "response": {
+        "status": 204,
+        "fixedDelayMilliseconds": 1000
+    }
+}

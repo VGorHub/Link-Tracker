@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.properties;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import lombok.Getter;
@@ -20,9 +21,11 @@ public class ScrapperProperties {
     @URL
     private String baseUrl;
 
+    @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration connectTimeout = Duration.ofSeconds(3);
+    private Duration connectTimeout;
 
+    @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration readTimeout = Duration.ofSeconds(5);
+    private Duration readTimeout;
 }

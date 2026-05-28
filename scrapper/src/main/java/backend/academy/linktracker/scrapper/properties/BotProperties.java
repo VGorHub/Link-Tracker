@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.properties;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import lombok.Getter;
@@ -16,16 +17,15 @@ import org.springframework.validation.annotation.Validated;
 @Setter
 public class BotProperties {
 
-    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(3);
-    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(5);
-
     @NotEmpty
     @URL
     private String baseUrl;
 
+    @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration connectTimeout = DEFAULT_CONNECT_TIMEOUT;
+    private Duration connectTimeout;
 
+    @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration readTimeout = DEFAULT_READ_TIMEOUT;
+    private Duration readTimeout;
 }
