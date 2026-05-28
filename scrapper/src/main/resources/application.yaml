@@ -52,6 +52,11 @@ app:
       - 502
       - 503
       - 504
+  rate-limit:
+    enabled: ${SCRAPPER_RATE_LIMIT_ENABLED:true}
+    capacity: 10
+    refill-tokens: 10
+    refill-period: 1m
   bot:
     base-url: http://localhost:8080
     connect-timeout: 3s

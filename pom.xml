@@ -46,6 +46,7 @@
         <maven.version>3.9.12</maven.version>
 
         <awaitility.version>4.3.0</awaitility.version>
+        <bucket4j.version>8.10.1</bucket4j.version>
         <commons-codec.version>1.21.0</commons-codec.version>
         <commons-collections.version>4.5.0</commons-collections.version>
         <commons-compress.version>1.28.0</commons-compress.version>
@@ -123,6 +124,11 @@
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.bucket4j</groupId>
+                <artifactId>bucket4j-core</artifactId>
+                <version>${bucket4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
