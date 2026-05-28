@@ -85,3 +85,5 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 5
         wait-duration-in-open-state: 1s
         automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - backend.academy.linktracker.scrapper.exception.NonRetryableHttpStatusException

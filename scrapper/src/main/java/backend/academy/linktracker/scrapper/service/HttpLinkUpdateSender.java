@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class HttpLinkUpdateSender implements LinkUpdateSender {
 
     private final BotClient botClient;
+    private final KafkaLinkUpdateProducer kafkaLinkUpdateProducer;
 
     @Override
     @CircuitBreaker(name = "notificationHttp", fallbackMethod = "sendUpdateFallback")
@@ -27,6 +28,8 @@ public class HttpLinkUpdateSender implements LinkUpdateSender {
                 .addKeyValue("linkId", request.getId())
                 .addKeyValue("url", request.getUrl())
                 .setCause(throwable)
-                .log("Notification HTTP send unavailable, circuit breaker fallback applied");
+                .log("Notification HTTP send unavailable, falling back to Kafka");
+
+        kafkaLinkUpdateProducer.send(request);
     }
 }

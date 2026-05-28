@@ -31,6 +31,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.wiremock.spring.EnableWireMock;
 
 @SpringBootTest(
@@ -62,6 +63,9 @@ class HttpLinkUpdateSenderCircuitBreakerTest {
 
     @Autowired
     private CircuitBreakerRegistry circuitBreakerRegistry;
+
+    @MockitoBean
+    private KafkaLinkUpdateProducer kafkaLinkUpdateProducer;
 
     private CircuitBreaker circuitBreaker;
 
