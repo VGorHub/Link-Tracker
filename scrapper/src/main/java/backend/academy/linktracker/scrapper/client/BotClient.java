@@ -21,12 +21,10 @@ import org.springframework.web.client.RestClientException;
 @RequiredArgsConstructor
 public class BotClient {
 
-    private static final String NOTIFICATION_RETRY = "notificationHttp";
-
     private final RestClient botRestClient;
     private final HttpRetryProperties httpRetryProperties;
 
-    @Retry(name = NOTIFICATION_RETRY)
+    @Retry(name = "notificationHttp")
     public void sendUpdate(LinkUpdateRequest request) {
         try {
             botRestClient

@@ -2,10 +2,13 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.client.BotClient;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "app.notification", name = "transport", havingValue = "http")
@@ -14,7 +17,16 @@ public class HttpLinkUpdateSender implements LinkUpdateSender {
     private final BotClient botClient;
 
     @Override
+    @CircuitBreaker(name = "notificationHttp", fallbackMethod = "sendUpdateFallback")
     public void sendUpdate(LinkUpdateRequest request) {
         botClient.sendUpdate(request);
+    }
+
+    void sendUpdateFallback(LinkUpdateRequest request, Throwable throwable) {
+        log.atWarn()
+                .addKeyValue("linkId", request.getId())
+                .addKeyValue("url", request.getUrl())
+                .setCause(throwable)
+                .log("Notification HTTP send unavailable, circuit breaker fallback applied");
     }
 }
