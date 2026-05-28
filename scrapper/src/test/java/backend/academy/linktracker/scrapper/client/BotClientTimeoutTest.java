@@ -11,9 +11,11 @@ import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.configuration.BotConfiguration;
 import backend.academy.linktracker.scrapper.exception.BotClientException;
 import backend.academy.linktracker.scrapper.properties.BotProperties;
+import backend.academy.linktracker.scrapper.properties.HttpRetryProperties;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.web.client.ResourceAccessException;
@@ -30,7 +32,7 @@ class BotClientTimeoutTest {
 
     @Test
     void shouldFailWhenNotificationHttpCallExceedsReadTimeout() {
-        BotClient client = new BotClient(new BotConfiguration().botRestClient(botProperties()));
+        BotClient client = new BotClient(new BotConfiguration().botRestClient(botProperties()), httpRetryProperties());
         LinkUpdateRequest request =
                 new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L));
 
@@ -50,6 +52,12 @@ class BotClientTimeoutTest {
         properties.setBaseUrl(wireMock.baseUrl());
         properties.setConnectTimeout(CLIENT_TIMEOUT);
         properties.setReadTimeout(CLIENT_TIMEOUT);
+        return properties;
+    }
+
+    private static HttpRetryProperties httpRetryProperties() {
+        HttpRetryProperties properties = new HttpRetryProperties();
+        properties.setRetryableStatuses(Set.of(500, 502, 503, 504));
         return properties;
     }
 }

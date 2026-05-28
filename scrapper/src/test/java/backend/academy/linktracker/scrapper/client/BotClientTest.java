@@ -10,13 +10,18 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
-import backend.academy.linktracker.scrapper.exception.BotClientException;
+import backend.academy.linktracker.scrapper.exception.NonRetryableHttpStatusException;
+import backend.academy.linktracker.scrapper.exception.RetryableHttpStatusException;
+import backend.academy.linktracker.scrapper.properties.HttpRetryProperties;
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.ResourceAccessException;
@@ -31,7 +36,7 @@ class BotClientTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder().baseUrl("http://localhost");
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new BotClient(builder.build());
+        client = new BotClient(builder.build(), httpRetryProperties());
     }
 
     @Test
@@ -51,29 +56,51 @@ class BotClientTest {
     }
 
     @Test
-    void shouldThrowBotClientExceptionOnError() {
+    void shouldThrowRetryableExceptionOnRetryableStatus() {
         server.expect(requestTo("http://localhost/updates"))
                 .andExpect(method(POST))
                 .andRespond(withServerError().contentType(MediaType.APPLICATION_JSON));
         LinkUpdateRequest request =
                 new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L));
 
-        BotClientException exception = assertThrows(BotClientException.class, () -> client.sendUpdate(request));
+        RetryableHttpStatusException exception =
+                assertThrows(RetryableHttpStatusException.class, () -> client.sendUpdate(request));
 
         assertEquals("Ошибка при отправке обновления в bot. HTTP status: 500", exception.getMessage());
     }
 
     @Test
-    void shouldThrowBotClientExceptionOnTransportError() {
+    void shouldThrowNonRetryableExceptionOnNonRetryableStatus() {
+        server.expect(requestTo("http://localhost/updates"))
+                .andExpect(method(POST))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON));
+        LinkUpdateRequest request =
+                new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L));
+
+        NonRetryableHttpStatusException exception =
+                assertThrows(NonRetryableHttpStatusException.class, () -> client.sendUpdate(request));
+
+        assertEquals("Ошибка при отправке обновления в bot. HTTP status: 400", exception.getMessage());
+    }
+
+    @Test
+    void shouldThrowRetryableExceptionOnTransportError() {
         server.expect(requestTo("http://localhost/updates"))
                 .andExpect(method(POST))
                 .andRespond(withException(new IOException("Connection reset")));
         LinkUpdateRequest request =
                 new LinkUpdateRequest(1L, "https://github.com/test-owner/test-repo", "updated", List.of(1L));
 
-        BotClientException exception = assertThrows(BotClientException.class, () -> client.sendUpdate(request));
+        RetryableHttpStatusException exception =
+                assertThrows(RetryableHttpStatusException.class, () -> client.sendUpdate(request));
 
         assertEquals("Ошибка при отправке обновления в bot", exception.getMessage());
         assertInstanceOf(ResourceAccessException.class, exception.getCause());
+    }
+
+    private static HttpRetryProperties httpRetryProperties() {
+        HttpRetryProperties properties = new HttpRetryProperties();
+        properties.setRetryableStatuses(Set.of(500, 502, 503, 504));
+        return properties;
     }
 }

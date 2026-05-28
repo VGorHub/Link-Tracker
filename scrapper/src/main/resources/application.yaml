@@ -46,6 +46,12 @@ app:
     transport: ${SCRAPPER_NOTIFICATION_TRANSPORT:kafka}
     kafka:
       topic: ${SCRAPPER_NOTIFICATION_KAFKA_TOPIC:link-updates}
+  http:
+    retryable-statuses:
+      - 500
+      - 502
+      - 503
+      - 504
   bot:
     base-url: http://localhost:8080
     connect-timeout: 3s
@@ -59,3 +65,13 @@ app:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     connect-timeout: 3s
     read-timeout: 10s
+
+resilience4j:
+  retry:
+    instances:
+      notificationHttp:
+        max-attempts: 3
+        wait-duration: 500ms
+        enable-exponential-backoff: false
+        retry-exceptions:
+          - backend.academy.linktracker.scrapper.exception.RetryableHttpStatusException
