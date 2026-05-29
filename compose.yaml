@@ -300,12 +300,36 @@ services:
           --config min.insync.replicas=2
 
         kafka-topics --bootstrap-server kafka1:9092 \
+          --create \
+          --if-not-exists \
+          --topic link.raw-updates \
+          --partitions 1 \
+          --replication-factor 3 \
+          --config min.insync.replicas=2
+
+        kafka-topics --bootstrap-server kafka1:9092 \
+          --create \
+          --if-not-exists \
+          --topic link.processed-updates \
+          --partitions 1 \
+          --replication-factor 3 \
+          --config min.insync.replicas=2
+
+        kafka-topics --bootstrap-server kafka1:9092 \
           --describe \
           --topic link-updates
 
         kafka-topics --bootstrap-server kafka1:9092 \
           --describe \
           --topic link-updates.DLT
+
+        kafka-topics --bootstrap-server kafka1:9092 \
+          --describe \
+          --topic link.raw-updates
+
+        kafka-topics --bootstrap-server kafka1:9092 \
+          --describe \
+          --topic link.processed-updates
       '
     networks:
       - link-tracker-net
@@ -351,6 +375,22 @@ services:
       APP_SCRAPPER_BASE_URL: http://scrapper:8081
     ports:
       - "8080:8080"
+    networks:
+      - link-tracker-net
+
+  ai-agent:
+    build:
+      context: .
+      dockerfile: ai-agent/Dockerfile
+    container_name: link-tracker-ai-agent
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      HUGGINGFACE_TOKEN: ${HUGGINGFACE_TOKEN}
+    ports:
+      - "8082:8082"
     networks:
       - link-tracker-net
 

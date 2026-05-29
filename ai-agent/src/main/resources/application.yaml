@@ -4,3 +4,43 @@ server:
 spring:
   application:
     name: ai-agent
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9094,localhost:9096}
+    consumer:
+      group-id: ${AI_AGENT_KAFKA_CONSUMER_GROUP:link-tracker-ai-agent}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: backend.academy.linktracker.ai.dto
+        spring.json.value.default.type: backend.academy.linktracker.ai.dto.RawLinkUpdate
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+ai-agent:
+  kafka:
+    input-topic: ${AI_AGENT_INPUT_TOPIC:link.raw-updates}
+    output-topic: ${AI_AGENT_OUTPUT_TOPIC:link.processed-updates}
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+    excluded-authors:
+      - bot-user
+    min-length: 20
+  summarization:
+    threshold: 500
+    api:
+      url: ${HUGGINGFACE_API_URL:https://api-inference.huggingface.co/models}
+      model: ${HUGGINGFACE_MODEL}
+      token: ${HUGGINGFACE_TOKEN}
+      connect-timeout: 3s
+      read-timeout: 30s
+      max-length: 130
+      min-length: 30
