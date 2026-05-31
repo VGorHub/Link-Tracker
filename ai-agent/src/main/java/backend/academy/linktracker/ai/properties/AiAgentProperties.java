@@ -30,6 +30,12 @@ public class AiAgentProperties {
     @Valid
     private Summarization summarization = new Summarization();
 
+    @Valid
+    private Prioritization prioritization = new Prioritization();
+
+    @Valid
+    private Grouping grouping = new Grouping();
+
     @Getter
     @Setter
     public static class Kafka {
@@ -51,6 +57,24 @@ public class AiAgentProperties {
 
         @PositiveOrZero
         private int minLength;
+    }
+
+    @Getter
+    @Setter
+    public static class Prioritization {
+
+        private List<String> highKeywords = new ArrayList<>();
+
+        private List<String> lowKeywords = new ArrayList<>();
+    }
+
+    @Getter
+    @Setter
+    public static class Grouping {
+
+        @NotNull
+        @DurationUnit(ChronoUnit.MILLIS)
+        private Duration window;
     }
 
     @Getter

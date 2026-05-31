@@ -6,21 +6,10 @@ spring:
     name: ai-agent
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9094,localhost:9096}
-    consumer:
-      group-id: ${AI_AGENT_KAFKA_CONSUMER_GROUP:link-tracker-ai-agent}
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+    streams:
+      application-id: ${AI_AGENT_STREAMS_APPLICATION_ID:link-tracker-ai-agent}
       properties:
-        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
-        spring.json.trusted.packages: backend.academy.linktracker.ai.dto
-        spring.json.value.default.type: backend.academy.linktracker.ai.dto.RawLinkUpdate
-        spring.json.use.type.headers: false
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      properties:
-        spring.json.add.type.headers: false
+        default.deserialization.exception.handler: org.apache.kafka.streams.errors.LogAndContinueExceptionHandler
 
 ai-agent:
   kafka:
@@ -34,6 +23,19 @@ ai-agent:
     excluded-authors:
       - bot-user
     min-length: 20
+  prioritization:
+    high-keywords:
+      - critical
+      - urgent
+      - breaking
+      - security
+    low-keywords:
+      - minor
+      - typo
+      - chore
+      - docs
+  grouping:
+    window: 30s
   summarization:
     threshold: 500
     api:

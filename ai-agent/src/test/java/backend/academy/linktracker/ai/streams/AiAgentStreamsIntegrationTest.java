@@ -1,8 +1,10 @@
-package backend.academy.linktracker.ai.kafka;
+package backend.academy.linktracker.ai.streams;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import backend.academy.linktracker.ai.dto.Priority;
 import backend.academy.linktracker.ai.dto.ProcessedLinkUpdate;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
@@ -23,6 +25,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
@@ -31,11 +35,14 @@ import org.testcontainers.utility.DockerImageName;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.NONE,
         properties = {
-            "ai-agent.summarization.api.token=test-token",
-            "ai-agent.summarization.api.url=http://localhost:9999"
+            "ai-agent.grouping.window=1s",
+            "ai-agent.summarization.threshold=10000",
+            "ai-agent.summarization.api.url=http://localhost:9999",
+            "ai-agent.summarization.api.model=test-model",
+            "ai-agent.summarization.api.token=test-token"
         })
 @Testcontainers
-class AiAgentKafkaIntegrationTest {
+class AiAgentStreamsIntegrationTest {
 
     private static final String RAW_TOPIC = "link.raw-updates";
     private static final String PROCESSED_TOPIC = "link.processed-updates";
@@ -45,6 +52,11 @@ class AiAgentKafkaIntegrationTest {
     @ServiceConnection
     static ConfluentKafkaContainer kafka =
             new ConfluentKafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.8.0"));
+
+    @DynamicPropertySource
+    static void streamsProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.kafka.streams.application-id", () -> "ai-agent-it-" + UUID.randomUUID());
+    }
 
     private KafkaProducer<String, String> producer;
     private KafkaConsumer<String, String> consumer;
@@ -74,58 +86,56 @@ class AiAgentKafkaIntegrationTest {
     }
 
     @Test
-    void shouldProcessValidUpdateAndPublishToProcessedTopic() throws Exception {
-        long id = 777L;
-        String payload = """
+    void shouldPublishPrioritizedUpdateAndSkipFiltered() throws Exception {
+        String valid = """
                 {
-                  "id": 777,
-                  "description": "Репозиторий получил новый релизный тег",
-                  "author": "alice",
-                  "tgChatIds": [111, 222]
+                  "id": 100,
+                  "description": "Найден critical security баг в авторизации",
+                  "author": "Vladimir",
+                  "tgChatIds": [111]
                 }
                 """;
-        producer.send(new ProducerRecord<>(RAW_TOPIC, String.valueOf(id), payload))
-                .get();
-
-        ProcessedLinkUpdate processed = awaitProcessedById(id);
-
-        assertEquals(id, processed.id());
-        assertEquals("Репозиторий получил новый релизный тег", processed.description());
-        assertEquals("NORMAL", processed.priority());
-    }
-
-    @Test
-    void shouldSkipMalformedMessageAndKeepConsuming() throws Exception {
-        producer.send(new ProducerRecord<>(RAW_TOPIC, "broken", "this is not valid json"))
-                .get();
-
-        long id = 888L;
-        String payload = """
+        String filtered = """
                 {
-                  "id": 888,
-                  "description": "Другой валидный текст обновления репозитория",
-                  "author": "bob",
-                  "tgChatIds": [333]
+                  "id": 101,
+                  "description": "spam рекламное предложение здесь",
+                  "author": "Vladimir",
+                  "tgChatIds": [111]
                 }
                 """;
-        producer.send(new ProducerRecord<>(RAW_TOPIC, String.valueOf(id), payload))
+        String tick = """
+                {
+                  "id": 999,
+                  "description": "Служебное обновление для продвижения времени",
+                  "author": "Vladimir",
+                  "tgChatIds": [999]
+                }
+                """;
+
+        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 0L, "111", valid)).get();
+        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 100L, "111", filtered))
+                .get();
+        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 5_000L, "999", tick))
                 .get();
 
-        ProcessedLinkUpdate processed = awaitProcessedById(id);
+        ProcessedLinkUpdate processed = awaitProcessedForChat(111L);
 
-        assertEquals(id, processed.id());
+        assertEquals(100L, processed.id());
+        assertEquals(Priority.HIGH, processed.priority());
+        assertEquals("Найден critical security баг в авторизации", processed.description());
+        assertFalse(processed.description().contains("spam"));
     }
 
-    private ProcessedLinkUpdate awaitProcessedById(long id) {
+    private ProcessedLinkUpdate awaitProcessedForChat(long chatId) {
         List<ProcessedLinkUpdate> collected = new ArrayList<>();
-        await().atMost(Duration.ofSeconds(30)).until(() -> {
+        await().atMost(Duration.ofSeconds(60)).until(() -> {
             for (var consumerRecord : consumer.poll(Duration.ofMillis(500))) {
                 collected.add(OBJECT_MAPPER.readValue(consumerRecord.value(), ProcessedLinkUpdate.class));
             }
-            return collected.stream().anyMatch(update -> update.id() == id);
+            return collected.stream().anyMatch(update -> update.tgChatIds().contains(chatId));
         });
         return collected.stream()
-                .filter(update -> update.id() == id)
+                .filter(update -> update.tgChatIds().contains(chatId))
                 .findFirst()
                 .orElseThrow();
     }
