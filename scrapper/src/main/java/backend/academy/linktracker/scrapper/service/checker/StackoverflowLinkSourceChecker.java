@@ -42,8 +42,9 @@ public class StackoverflowLinkSourceChecker implements LinkSourceChecker {
         String snapshot = resolveSnapshot(question, activity);
         boolean updated = isUpdated(previousSnapshot, snapshot);
         String description = resolveDescription(activity, updated);
+        String author = activity == null ? null : activity.author();
 
-        return new LinkCheckResult(snapshot, description, updated);
+        return new LinkCheckResult(snapshot, description, updated, author);
     }
 
     private boolean isUpdated(String previousSnapshot, String currentSnapshot) {
@@ -69,12 +70,14 @@ public class StackoverflowLinkSourceChecker implements LinkSourceChecker {
         if (comment == null || (answer != null && answer.creationDate() >= comment.creationDate())) {
             return new StackoverflowActivity(
                     "answer:" + answer.answerId(),
-                    UpdateDescriptionFormatter.formatStackoverflowAnswer(question, answer));
+                    UpdateDescriptionFormatter.formatStackoverflowAnswer(question, answer),
+                    answer.owner() == null ? null : answer.owner().displayName());
         }
 
         return new StackoverflowActivity(
                 "comment:" + comment.commentId(),
-                UpdateDescriptionFormatter.formatStackoverflowComment(question, comment));
+                UpdateDescriptionFormatter.formatStackoverflowComment(question, comment),
+                comment.owner() == null ? null : comment.owner().displayName());
     }
 
     private String resolveSnapshot(StackoverflowQuestionItemResponse question, StackoverflowActivity activity) {

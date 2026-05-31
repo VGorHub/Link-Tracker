@@ -6,7 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.RawLinkUpdate;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
@@ -22,43 +22,44 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class LinkUpdateNotificationServiceTest {
 
+    private static final String URL = "https://github.com/test-owner/test-repo";
+    private static final String AUTHOR = "Vladimir";
+
     @Mock
     private SubscriptionRepository subscriptionRepository;
 
     @Mock
-    private LinkUpdateSender linkUpdateSender;
+    private RawLinkUpdateProducer rawLinkUpdateProducer;
 
     @InjectMocks
     private LinkUpdateNotificationService service;
 
     @Test
     void shouldSkipNotificationWhenNoSubscribers() {
-        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
+        Link link = new Link(1L, URL, LinkSource.GITHUB, null, null);
         when(subscriptionRepository.findChatIdsByLinkId(1L)).thenReturn(List.of());
 
-        service.notifyAboutUpdate(link, "updated");
+        service.notifyAboutUpdate(link, "updated", AUTHOR);
 
-        verify(linkUpdateSender, never()).sendUpdate(any(LinkUpdateRequest.class));
+        verify(rawLinkUpdateProducer, never()).send(any(RawLinkUpdate.class));
     }
 
     @Test
     void shouldSendUpdateWithAllSubscribedChats() {
-        Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, null, null);
+        Link link = new Link(1L, URL, LinkSource.GITHUB, null, null);
         when(subscriptionRepository.findChatIdsByLinkId(1L)).thenReturn(List.of(20L, 10L));
 
-        service.notifyAboutUpdate(link, "repository updated");
+        service.notifyAboutUpdate(link, "repository updated", AUTHOR);
 
-        ArgumentCaptor<LinkUpdateRequest> requestCaptor = ArgumentCaptor.forClass(LinkUpdateRequest.class);
-        verify(linkUpdateSender).sendUpdate(requestCaptor.capture());
-        assertEquals(1L, requestCaptor.getValue().getId());
-        assertEquals(
-                "https://github.com/test-owner/test-repo",
-                requestCaptor.getValue().getUrl());
-        assertEquals("repository updated", requestCaptor.getValue().getDescription());
+        ArgumentCaptor<RawLinkUpdate> requestCaptor = ArgumentCaptor.forClass(RawLinkUpdate.class);
+        verify(rawLinkUpdateProducer).send(requestCaptor.capture());
+        RawLinkUpdate update = requestCaptor.getValue();
+        assertEquals(1L, update.getId());
+        assertEquals(URL, update.getUrl());
+        assertEquals("repository updated", update.getDescription());
+        assertEquals(AUTHOR, update.getAuthor());
         assertEquals(
                 List.of(10L, 20L),
-                requestCaptor.getValue().getTgChatIds().stream()
-                        .sorted(Comparator.naturalOrder())
-                        .toList());
+                update.getTgChatIds().stream().sorted(Comparator.naturalOrder()).toList());
     }
 }

@@ -32,15 +32,17 @@ public class GithubLinkSourceChecker implements LinkSourceChecker {
         GithubIssueResponse issue =
                 githubClient.getLatestIssueOrPullRequest(githubParsedLink).orElse(null);
         if (issue == null) {
-            return new LinkCheckResult(repository.updatedAt(), "Изменений в GitHub repository не найдено.", false);
+            return new LinkCheckResult(
+                    repository.updatedAt(), "Изменений в GitHub repository не найдено.", false, null);
         }
 
         String snapshot = buildSnapshot(issue);
         boolean updated = isUpdated(previousSnapshot, snapshot);
         String description =
                 updated ? UpdateDescriptionFormatter.formatGithub(issue) : "Изменений в GitHub repository не найдено.";
+        String author = issue.user() == null ? null : issue.user().login();
 
-        return new LinkCheckResult(snapshot, description, updated);
+        return new LinkCheckResult(snapshot, description, updated, author);
     }
 
     private boolean isUpdated(String previousSnapshot, String currentSnapshot) {

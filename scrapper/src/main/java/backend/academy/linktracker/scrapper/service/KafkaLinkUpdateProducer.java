@@ -7,6 +7,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
+/**
+ * @deprecated Деактивирован после интеграции AI Agent: scrapper публикует RawLinkUpdate в
+ *     link.raw-updates через RawLinkUpdateProducer. Оставлен для примера отправка LinkUpdateRequest
+ *     в топик link-updates (fallback).
+ */
+@Deprecated(forRemoval = false)
 @Slf4j
 @Component
 @RequiredArgsConstructor

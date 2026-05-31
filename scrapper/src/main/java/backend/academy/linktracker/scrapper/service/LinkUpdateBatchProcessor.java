@@ -69,7 +69,7 @@ public class LinkUpdateBatchProcessor {
         linkRepository.save(link);
 
         if (result.updated()) {
-            linkUpdateNotificationService.notifyAboutUpdate(link, result.description());
+            linkUpdateNotificationService.notifyAboutUpdate(link, result.description(), result.author());
         }
     }
 }

@@ -25,5 +25,8 @@ public class NotificationProperties {
 
         @NotEmpty
         private String topic = "link-updates";
+
+        @NotEmpty
+        private String rawUpdatesTopic = "link.raw-updates";
     }
 }

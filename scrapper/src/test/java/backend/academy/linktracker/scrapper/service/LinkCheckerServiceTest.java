@@ -44,7 +44,7 @@ class LinkCheckerServiceTest {
     void shouldDelegateCheckToCheckerForParsedSource() {
         GithubParsedLink parsedLink = new GithubParsedLink("test-owner", "test-repo");
         Link link = new Link(1L, "https://github.com/test-owner/test-repo", LinkSource.GITHUB, "snapshot-1", null);
-        LinkCheckResult expectedResult = new LinkCheckResult("snapshot-2", "updated", true);
+        LinkCheckResult expectedResult = new LinkCheckResult("snapshot-2", "updated", true, "Vladimir");
         when(githubChecker.source()).thenReturn(LinkSource.GITHUB);
         when(linkParserService.parse(link.getUrl())).thenReturn(parsedLink);
         when(githubChecker.check("snapshot-1", parsedLink)).thenReturn(expectedResult);

@@ -46,6 +46,7 @@ app:
     transport: ${SCRAPPER_NOTIFICATION_TRANSPORT:kafka}
     kafka:
       topic: ${SCRAPPER_NOTIFICATION_KAFKA_TOPIC:link-updates}
+      raw-updates-topic: ${SCRAPPER_NOTIFICATION_RAW_UPDATES_TOPIC:link.raw-updates}
   http:
     retryable-statuses:
       - 500

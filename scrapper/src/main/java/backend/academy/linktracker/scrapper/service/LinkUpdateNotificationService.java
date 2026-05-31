@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.RawLinkUpdate;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
@@ -12,17 +12,17 @@ import org.springframework.stereotype.Service;
 public class LinkUpdateNotificationService {
 
     private final SubscriptionRepository subscriptionRepository;
-    private final LinkUpdateSender linkUpdateSender;
+    private final RawLinkUpdateProducer rawLinkUpdateProducer;
 
-    public void notifyAboutUpdate(Link link, String description) {
+    public void notifyAboutUpdate(Link link, String description, String author) {
         List<Long> chatIds = subscriptionRepository.findChatIdsByLinkId(link.getId());
 
         if (chatIds.isEmpty()) {
             return;
         }
 
-        LinkUpdateRequest request = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
+        RawLinkUpdate update = new RawLinkUpdate(link.getId(), link.getUrl(), description, chatIds).author(author);
 
-        linkUpdateSender.sendUpdate(request);
+        rawLinkUpdateProducer.send(update);
     }
 }
