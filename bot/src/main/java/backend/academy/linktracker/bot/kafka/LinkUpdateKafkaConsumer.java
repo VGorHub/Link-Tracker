@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.kafka;
 
-import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.bot.service.LinkUpdateNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,12 +16,13 @@ public class LinkUpdateKafkaConsumer {
     private final LinkUpdateNotificationService linkUpdateNotificationService;
 
     @KafkaListener(topics = "${app.notification.kafka.topic}")
-    public void handleUpdate(@Payload LinkUpdateRequest request) {
+    public void handleUpdate(@Payload ProcessedLinkUpdate update) {
         log.atInfo()
-                .addKeyValue("linkId", request.getId())
-                .addKeyValue("url", request.getUrl())
-                .log("Link update received from Kafka");
+                .addKeyValue("linkId", update.getId())
+                .addKeyValue("url", update.getUrl())
+                .addKeyValue("priority", update.getPriority())
+                .log("Processed link update received from Kafka");
 
-        linkUpdateNotificationService.notifyChats(request);
+        linkUpdateNotificationService.notifyChats(update);
     }
 }

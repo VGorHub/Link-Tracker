@@ -2,7 +2,8 @@ package backend.academy.linktracker.bot.kafka;
 
 import static org.mockito.Mockito.verify;
 
-import backend.academy.linktracker.api.dto.LinkUpdateRequest;
+import backend.academy.linktracker.api.dto.Priority;
+import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.bot.service.LinkUpdateNotificationService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -22,11 +23,11 @@ class LinkUpdateKafkaConsumerTest {
 
     @Test
     void shouldPassKafkaMessageToNotificationService() {
-        LinkUpdateRequest request = new LinkUpdateRequest(
-                42L, "https://github.com/example/repo", "repository updated", List.of(123456789L));
+        ProcessedLinkUpdate update = new ProcessedLinkUpdate(
+                42L, "https://github.com/example/repo", "repository updated", List.of(123456789L), Priority.HIGH);
 
-        consumer.handleUpdate(request);
+        consumer.handleUpdate(update);
 
-        verify(linkUpdateNotificationService).notifyChats(request);
+        verify(linkUpdateNotificationService).notifyChats(update);
     }
 }

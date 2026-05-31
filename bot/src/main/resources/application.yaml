@@ -18,7 +18,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: backend.academy.linktracker.api.dto
-        spring.json.value.default.type: backend.academy.linktracker.api.dto.LinkUpdateRequest
+        spring.json.value.default.type: backend.academy.linktracker.api.dto.ProcessedLinkUpdate
         spring.json.use.type.headers: false
 
 app:
@@ -36,7 +36,7 @@ app:
     read-timeout: 5s
   notification:
     kafka:
-      topic: ${BOT_NOTIFICATION_KAFKA_TOPIC:link-updates}
+      topic: ${BOT_NOTIFICATION_KAFKA_TOPIC:link.processed-updates}
       consumer:
         retry-interval: ${BOT_NOTIFICATION_KAFKA_RETRY_INTERVAL:1s}
         max-retry-attempts: ${BOT_NOTIFICATION_KAFKA_MAX_RETRY_ATTEMPTS:3}

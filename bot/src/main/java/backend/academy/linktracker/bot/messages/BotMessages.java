@@ -32,5 +32,8 @@ public class BotMessages {
     public static final String LINK_UPDATE_TEMPLATE =
             "Обновление по отслеживаемой ссылке%n%nСсылка: %s%nОписание: %s%n";
 
+    public static final String LINK_UPDATE_PROCESSED_TEMPLATE =
+            "Обновление по отслеживаемой ссылке%n%nПриоритет: %s%nСсылка: %s%nОписание: %s%n";
+
     public static final String LINK_UPDATE_DEFAULT_DESCRIPTION = "Обнаружены изменения.";
 }
