@@ -16,6 +16,7 @@ import backend.academy.linktracker.ai.summarization.Summarizer;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
+import org.apache.kafka.common.serialization.Serde;
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.KeyValue;
 import org.apache.kafka.streams.StreamsBuilder;
@@ -36,6 +37,9 @@ class AiAgentTopologyTest {
     private AiAgentProperties properties;
     private Summarizer summarizer;
     private TopologyTestDriver driver;
+    private Serde<String> stringSerde;
+    private JacksonJsonSerde<RawLinkUpdate> rawSerde;
+    private JacksonJsonSerde<ProcessedLinkUpdate> processedSerde;
     private TestInputTopic<String, RawLinkUpdate> inputTopic;
     private TestOutputTopic<String, ProcessedLinkUpdate> outputTopic;
 
@@ -64,17 +68,21 @@ class AiAgentTopologyTest {
         config.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "dummy:9092");
         driver = new TopologyTestDriver(streamsBuilder.build(), config);
 
-        JacksonJsonSerde<RawLinkUpdate> rawSerde = serde(RawLinkUpdate.class);
-        JacksonJsonSerde<ProcessedLinkUpdate> processedSerde = serde(ProcessedLinkUpdate.class);
+        stringSerde = Serdes.String();
+        rawSerde = serde(RawLinkUpdate.class);
+        processedSerde = serde(ProcessedLinkUpdate.class);
         inputTopic = driver.createInputTopic(
-                properties.getKafka().getInputTopic(), Serdes.String().serializer(), rawSerde.serializer());
+                properties.getKafka().getInputTopic(), stringSerde.serializer(), rawSerde.serializer());
         outputTopic = driver.createOutputTopic(
-                properties.getKafka().getOutputTopic(), Serdes.String().deserializer(), processedSerde.deserializer());
+                properties.getKafka().getOutputTopic(), stringSerde.deserializer(), processedSerde.deserializer());
     }
 
     @AfterEach
     void tearDown() {
         driver.close();
+        stringSerde.close();
+        rawSerde.close();
+        processedSerde.close();
     }
 
     @Test

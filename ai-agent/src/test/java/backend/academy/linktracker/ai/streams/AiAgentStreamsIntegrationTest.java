@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import backend.academy.linktracker.ai.dto.Priority;
 import backend.academy.linktracker.ai.dto.ProcessedLinkUpdate;
+import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -44,8 +46,6 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers
 class AiAgentStreamsIntegrationTest {
 
-    private static final String RAW_TOPIC = "link.raw-updates";
-    private static final String PROCESSED_TOPIC = "link.processed-updates";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Container
@@ -57,6 +57,9 @@ class AiAgentStreamsIntegrationTest {
     static void streamsProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.kafka.streams.application-id", () -> "ai-agent-it-" + UUID.randomUUID());
     }
+
+    @Autowired
+    private AiAgentProperties properties;
 
     private KafkaProducer<String, String> producer;
     private KafkaConsumer<String, String> consumer;
@@ -76,7 +79,7 @@ class AiAgentStreamsIntegrationTest {
         consumerProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         consumerProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         consumer = new KafkaConsumer<>(consumerProps);
-        consumer.subscribe(List.of(PROCESSED_TOPIC));
+        consumer.subscribe(List.of(properties.getKafka().getOutputTopic()));
     }
 
     @AfterEach
@@ -112,31 +115,29 @@ class AiAgentStreamsIntegrationTest {
                 }
                 """;
 
-        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 0L, "111", valid)).get();
-        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 100L, "111", filtered))
+        String rawTopic = properties.getKafka().getInputTopic();
+        producer.send(new ProducerRecord<>(rawTopic, null, 0L, "111", valid)).get();
+        producer.send(new ProducerRecord<>(rawTopic, null, 100L, "111", filtered))
                 .get();
-        producer.send(new ProducerRecord<>(RAW_TOPIC, null, 5_000L, "999", tick))
-                .get();
+        producer.send(new ProducerRecord<>(rawTopic, null, 5_000L, "999", tick)).get();
 
-        ProcessedLinkUpdate processed = awaitProcessedForChat(111L);
+        ProcessedLinkUpdate processed = awaitProcessed();
 
         assertEquals(100L, processed.id());
+        assertEquals(List.of(111L), processed.tgChatIds());
         assertEquals(Priority.HIGH, processed.priority());
         assertEquals("Найден critical security баг в авторизации", processed.description());
         assertFalse(processed.description().contains("spam"));
     }
 
-    private ProcessedLinkUpdate awaitProcessedForChat(long chatId) {
+    private ProcessedLinkUpdate awaitProcessed() {
         List<ProcessedLinkUpdate> collected = new ArrayList<>();
         await().atMost(Duration.ofSeconds(60)).until(() -> {
             for (var consumerRecord : consumer.poll(Duration.ofMillis(500))) {
                 collected.add(OBJECT_MAPPER.readValue(consumerRecord.value(), ProcessedLinkUpdate.class));
             }
-            return collected.stream().anyMatch(update -> update.tgChatIds().contains(chatId));
+            return !collected.isEmpty();
         });
-        return collected.stream()
-                .filter(update -> update.tgChatIds().contains(chatId))
-                .findFirst()
-                .orElseThrow();
+        return collected.getFirst();
     }
 }
