@@ -1,7 +1,7 @@
 package backend.academy.linktracker.ai.filter;
 
-import backend.academy.linktracker.ai.dto.RawLinkUpdate;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
+import backend.academy.linktracker.api.dto.RawLinkUpdate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,10 +12,9 @@ public class UpdateFilter {
     private final AiAgentProperties properties;
 
     public boolean accept(RawLinkUpdate update) {
-        String description = update.description();
+        String description = update.getDescription();
 
-        if (description == null
-                || description.length() < properties.getFiltering().getMinLength()) {
+        if (description.length() < properties.getFiltering().getMinLength()) {
             return false;
         }
 
@@ -23,7 +22,7 @@ public class UpdateFilter {
             return false;
         }
 
-        return !isExcludedAuthor(update.author());
+        return !isExcludedAuthor(update.getAuthor());
     }
 
     private boolean containsStopWord(String description) {

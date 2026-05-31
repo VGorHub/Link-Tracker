@@ -1,12 +1,12 @@
 package backend.academy.linktracker.ai.streams;
 
-import backend.academy.linktracker.ai.dto.Priority;
-import backend.academy.linktracker.ai.dto.ProcessedLinkUpdate;
-import backend.academy.linktracker.ai.dto.RawLinkUpdate;
 import backend.academy.linktracker.ai.filter.UpdateFilter;
 import backend.academy.linktracker.ai.prioritization.PriorityClassifier;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.summarization.Summarizer;
+import backend.academy.linktracker.api.dto.Priority;
+import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
+import backend.academy.linktracker.api.dto.RawLinkUpdate;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -63,9 +63,9 @@ public class AiAgentTopology {
     }
 
     private ClassifiedUpdate classify(RawLinkUpdate update) {
-        Priority priority = priorityClassifier.classify(update.description());
-        String description = summarizeIfNeeded(update.description());
-        return new ClassifiedUpdate(update.id(), description, update.tgChatIds(), priority);
+        Priority priority = priorityClassifier.classify(update.getDescription());
+        String description = summarizeIfNeeded(update.getDescription());
+        return new ClassifiedUpdate(update.getId(), update.getUrl(), description, update.getTgChatIds(), priority);
     }
 
     private String summarizeIfNeeded(String description) {
@@ -76,7 +76,7 @@ public class AiAgentTopology {
     }
 
     private List<KeyValue<Long, ChatUpdate>> explodePerChat(ClassifiedUpdate update) {
-        ChatUpdate chatUpdate = new ChatUpdate(update.id(), update.description(), update.priority());
+        ChatUpdate chatUpdate = new ChatUpdate(update.id(), update.url(), update.description(), update.priority());
         return update.tgChatIds().stream()
                 .map(chatId -> KeyValue.pair(chatId, chatUpdate))
                 .toList();
@@ -84,7 +84,8 @@ public class AiAgentTopology {
 
     private ProcessedLinkUpdate toProcessed(Long chatId, UpdateGroup group) {
         String description = group.size() == 1 ? group.descriptions().getFirst() : numberedList(group.descriptions());
-        return new ProcessedLinkUpdate(group.firstId(), description, List.of(chatId), group.priority());
+        return new ProcessedLinkUpdate(
+                group.firstId(), group.firstUrl(), description, List.of(chatId), group.priority());
     }
 
     private String numberedList(List<String> descriptions) {

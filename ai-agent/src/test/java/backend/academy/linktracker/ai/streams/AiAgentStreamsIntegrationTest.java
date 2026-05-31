@@ -4,9 +4,9 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import backend.academy.linktracker.ai.dto.Priority;
-import backend.academy.linktracker.ai.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
+import backend.academy.linktracker.api.dto.Priority;
+import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -93,6 +93,7 @@ class AiAgentStreamsIntegrationTest {
         String valid = """
                 {
                   "id": 100,
+                  "url": "https://github.com/test-owner/test-repo",
                   "description": "Найден critical security баг в авторизации",
                   "author": "Vladimir",
                   "tgChatIds": [111]
@@ -101,6 +102,7 @@ class AiAgentStreamsIntegrationTest {
         String filtered = """
                 {
                   "id": 101,
+                  "url": "https://github.com/test-owner/test-repo",
                   "description": "spam рекламное предложение здесь",
                   "author": "Vladimir",
                   "tgChatIds": [111]
@@ -109,6 +111,7 @@ class AiAgentStreamsIntegrationTest {
         String tick = """
                 {
                   "id": 999,
+                  "url": "https://github.com/test-owner/test-repo",
                   "description": "Служебное обновление для продвижения времени",
                   "author": "Vladimir",
                   "tgChatIds": [999]
@@ -123,11 +126,11 @@ class AiAgentStreamsIntegrationTest {
 
         ProcessedLinkUpdate processed = awaitProcessed();
 
-        assertEquals(100L, processed.id());
-        assertEquals(List.of(111L), processed.tgChatIds());
-        assertEquals(Priority.HIGH, processed.priority());
-        assertEquals("Найден critical security баг в авторизации", processed.description());
-        assertFalse(processed.description().contains("spam"));
+        assertEquals(100L, processed.getId());
+        assertEquals(List.of(111L), processed.getTgChatIds());
+        assertEquals(Priority.HIGH, processed.getPriority());
+        assertEquals("Найден critical security баг в авторизации", processed.getDescription());
+        assertFalse(processed.getDescription().contains("spam"));
     }
 
     private ProcessedLinkUpdate awaitProcessed() {

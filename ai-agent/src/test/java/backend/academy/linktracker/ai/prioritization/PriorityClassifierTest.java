@@ -2,8 +2,8 @@ package backend.academy.linktracker.ai.prioritization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import backend.academy.linktracker.ai.dto.Priority;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
+import backend.academy.linktracker.api.dto.Priority;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,13 +1,13 @@
 package backend.academy.linktracker.ai.streams;
 
-import backend.academy.linktracker.ai.dto.Priority;
+import backend.academy.linktracker.api.dto.Priority;
 import java.util.ArrayList;
 import java.util.List;
 
-public record UpdateGroup(Long firstId, List<String> descriptions, Priority priority) {
+public record UpdateGroup(Long firstId, String firstUrl, List<String> descriptions, Priority priority) {
 
     public static UpdateGroup empty() {
-        return new UpdateGroup(null, List.of(), Priority.LOW);
+        return new UpdateGroup(null, null, List.of(), Priority.LOW);
     }
 
     public UpdateGroup add(ChatUpdate update) {
@@ -15,13 +15,18 @@ public record UpdateGroup(Long firstId, List<String> descriptions, Priority prio
         merged.add(update.description());
 
         Long resolvedId = firstId == null ? update.id() : firstId;
+        String resolvedUrl = firstUrl == null ? update.url() : firstUrl;
         Priority resolvedPriority =
-                descriptions.isEmpty() ? update.priority() : Priority.max(priority, update.priority());
+                descriptions.isEmpty() ? update.priority() : maxPriority(priority, update.priority());
 
-        return new UpdateGroup(resolvedId, merged, resolvedPriority);
+        return new UpdateGroup(resolvedId, resolvedUrl, merged, resolvedPriority);
     }
 
     public int size() {
         return descriptions.size();
+    }
+
+    private static Priority maxPriority(Priority first, Priority second) {
+        return first.ordinal() >= second.ordinal() ? first : second;
     }
 }

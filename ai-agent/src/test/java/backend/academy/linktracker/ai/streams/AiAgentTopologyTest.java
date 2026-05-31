@@ -6,13 +6,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.ai.dto.Priority;
-import backend.academy.linktracker.ai.dto.ProcessedLinkUpdate;
-import backend.academy.linktracker.ai.dto.RawLinkUpdate;
 import backend.academy.linktracker.ai.filter.UpdateFilter;
 import backend.academy.linktracker.ai.prioritization.PriorityClassifier;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.summarization.Summarizer;
+import backend.academy.linktracker.api.dto.Priority;
+import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
+import backend.academy.linktracker.api.dto.RawLinkUpdate;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
@@ -32,6 +32,7 @@ import org.springframework.kafka.support.serializer.JacksonJsonSerde;
 class AiAgentTopologyTest {
 
     private static final String AUTHOR = "Vladimir";
+    private static final String URL = "https://github.com/test-owner/test-repo";
     private static final long WINDOW_CLOSE_TIMESTAMP = 40_000L;
 
     private AiAgentProperties properties;
@@ -87,72 +88,69 @@ class AiAgentTopologyTest {
 
     @Test
     void shouldAssignHighPriorityWhenHighKeywordPresent() {
-        inputTopic.pipeInput("111", new RawLinkUpdate(1L, "Найден critical security баг", AUTHOR, List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(1L, "Найден critical security баг", List.of(111L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
-        assertEquals(Priority.HIGH, records.getFirst().value.priority());
+        assertEquals(Priority.HIGH, records.getFirst().value.getPriority());
     }
 
     @Test
     void shouldAssignMediumPriorityWhenNoKeywords() {
-        inputTopic.pipeInput(
-                "111", new RawLinkUpdate(1L, "Обновлена страница профиля пользователя", AUTHOR, List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(1L, "Обновлена страница профиля пользователя", List.of(111L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
-        assertEquals(Priority.MEDIUM, records.getFirst().value.priority());
+        assertEquals(Priority.MEDIUM, records.getFirst().value.getPriority());
     }
 
     @Test
     void shouldAssignLowPriorityWhenLowKeywordPresent() {
-        inputTopic.pipeInput("111", new RawLinkUpdate(1L, "Исправлена typo в документации", AUTHOR, List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(1L, "Исправлена typo в документации", List.of(111L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
-        assertEquals(Priority.LOW, records.getFirst().value.priority());
+        assertEquals(Priority.LOW, records.getFirst().value.getPriority());
     }
 
     @Test
     void shouldGroupMultipleUpdatesForSameChat() {
-        inputTopic.pipeInput("111", new RawLinkUpdate(1L, "critical сбой на проде", AUTHOR, List.of(111L)), 0L);
-        inputTopic.pipeInput("111", new RawLinkUpdate(2L, "поправлен typo в docs", AUTHOR, List.of(111L)), 1_000L);
+        inputTopic.pipeInput("111", rawUpdate(1L, "critical сбой на проде", List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(2L, "поправлен typo в docs", List.of(111L)), 1_000L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
         ProcessedLinkUpdate group = records.getFirst().value;
-        assertEquals(List.of(111L), group.tgChatIds());
-        assertEquals(Priority.HIGH, group.priority());
-        assertTrue(group.description().contains("1. critical сбой на проде"));
-        assertTrue(group.description().contains("2. поправлен typo в docs"));
+        assertEquals(List.of(111L), group.getTgChatIds());
+        assertEquals(Priority.HIGH, group.getPriority());
+        assertTrue(group.getDescription().contains("1. critical сбой на проде"));
+        assertTrue(group.getDescription().contains("2. поправлен typo в docs"));
     }
 
     @Test
     void shouldPassSingleUpdateWithoutGrouping() {
-        inputTopic.pipeInput(
-                "222", new RawLinkUpdate(5L, "Обычная запись в журнале изменений", AUTHOR, List.of(222L)), 0L);
+        inputTopic.pipeInput("222", rawUpdate(5L, "Обычная запись в журнале изменений", List.of(222L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
         ProcessedLinkUpdate single = records.getFirst().value;
-        assertEquals("Обычная запись в журнале изменений", single.description());
-        assertEquals(Priority.MEDIUM, single.priority());
+        assertEquals("Обычная запись в журнале изменений", single.getDescription());
+        assertEquals(Priority.MEDIUM, single.getPriority());
     }
 
     @Test
     void shouldFanOutSingleUpdateToEachChat() {
-        inputTopic.pipeInput(
-                "k", new RawLinkUpdate(7L, "Обновление для нескольких чатов", AUTHOR, List.of(111L, 222L)), 0L);
+        inputTopic.pipeInput("k", rawUpdate(7L, "Обновление для нескольких чатов", List.of(111L, 222L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
@@ -166,18 +164,18 @@ class AiAgentTopologyTest {
         when(summarizer.summarize(anyString())).thenReturn("краткое резюме обновления");
         String longText = "очень длинное обновление которое нужно сократить потому что превышает порог суммаризации";
 
-        inputTopic.pipeInput("111", new RawLinkUpdate(1L, longText, AUTHOR, List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(1L, longText, List.of(111L)), 0L);
         advanceStreamTime();
 
         List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
 
         assertEquals(1, records.size());
-        assertEquals("краткое резюме обновления", records.getFirst().value.description());
+        assertEquals("краткое резюме обновления", records.getFirst().value.getDescription());
     }
 
     @Test
     void shouldNotPublishFilteredUpdate() {
-        inputTopic.pipeInput("111", new RawLinkUpdate(1L, "spam рекламное предложение", AUTHOR, List.of(111L)), 0L);
+        inputTopic.pipeInput("111", rawUpdate(1L, "spam рекламное предложение здесь", List.of(111L)), 0L);
         advanceStreamTime();
 
         assertTrue(outputTopic.isEmpty());
@@ -185,7 +183,13 @@ class AiAgentTopologyTest {
 
     private void advanceStreamTime() {
         inputTopic.pipeInput(
-                "999", new RawLinkUpdate(0L, "Служебное обновление", AUTHOR, List.of(999L)), WINDOW_CLOSE_TIMESTAMP);
+                "999",
+                rawUpdate(0L, "Служебное обновление для продвижения времени", List.of(999L)),
+                WINDOW_CLOSE_TIMESTAMP);
+    }
+
+    private static RawLinkUpdate rawUpdate(long id, String description, List<Long> tgChatIds) {
+        return new RawLinkUpdate(id, URL, description, tgChatIds).author(AUTHOR);
     }
 
     private static <T> JacksonJsonSerde<T> serde(Class<T> type) {
