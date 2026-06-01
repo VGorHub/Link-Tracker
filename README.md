@@ -9,19 +9,23 @@ LinkTracker – Telegram-бот, который отслеживает изме�
 
 ## Инструкция для куратора по запуску
 
-1. Создать файл `.env` в корне проекта.
-2. Заполнить его необходимыми переменными окружения:
+## Запуск через Docker Compose
+
+1. Создать файл `.env` в корне проекта со следующими переменными:
 
    ```dotenv
    TELEGRAM_TOKEN=your_telegram_bot_token
+   GITHUB_TOKEN=your_github_token
+   STACKOVERFLOW_KEY=your_stackoverflow_key
+   STACKOVERFLOW_ACCESS_KEY=your_stackoverflow_access_key
+   HUGGINGFACE_TOKEN=your_huggingface_token
+   HUGGINGFACE_MODEL=your_huggingface_model
    ```
 
-   Значения необходимо заменить на актуальные для вашей среды.
+   Значения секретов заменить на актуальные. `HUGGINGFACE_MODEL` — summarization-модель HuggingFace Inference API.
 
-3. В конфигурации запуска (Run/Debug Configuration в IntelliJ IDEA):
-
-   - Открыть настройки конфигурации запуска приложения.
-   - В разделе **Environment variables** указать переменные из `.env` файла.
-   - Убедиться, что все переменные корректно подтягиваются перед запуском.
-4. После этого запустить приложение стандартным способом через выбранную конфигурацию.
-
+2. Поднять весь проект одной командой:
+   Убедиться что свободны порты: scrapper `8081`, bot `8080`, ai-agent `8082`, Kafka UI `8090`.
+   ```shell
+   docker compose up --build
+   ```

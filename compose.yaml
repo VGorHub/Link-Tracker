@@ -389,6 +389,7 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       HUGGINGFACE_TOKEN: ${HUGGINGFACE_TOKEN}
+      HUGGINGFACE_MODEL: ${HUGGINGFACE_MODEL}
     ports:
       - "8082:8082"
     networks:
