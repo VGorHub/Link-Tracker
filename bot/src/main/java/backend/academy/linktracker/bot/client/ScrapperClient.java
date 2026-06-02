@@ -7,6 +7,7 @@ import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.annotation.Timed;
 import java.io.IOException;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,10 @@ import org.springframework.web.client.RestClient;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@Timed(
+        value = "command_duration_ms_total",
+        extraTags = {"scope", "scrapper_sync_api", "scope_type", "rest"},
+        histogram = true)
 public class ScrapperClient {
 
     private static final String TG_CHAT_ID_HEADER = "Tg-Chat-Id";

@@ -12,6 +12,7 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Timed(
+        value = "request_duration_ms_total",
+        extraTags = {"scope", "database", "scope_type", "link"},
+        histogram = true)
 public class LinkService {
 
     private final TelegramChatService telegramChatService;

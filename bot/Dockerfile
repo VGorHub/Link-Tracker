@@ -10,5 +10,5 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM eclipse-temurin:25-jre AS runtime
 WORKDIR /app
 COPY --from=build /workspace/bot/target/bot-*.jar app.jar
-EXPOSE 8080
+EXPOSE 8080 8011
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

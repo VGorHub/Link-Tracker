@@ -6,6 +6,7 @@ import backend.academy.linktracker.bot.repository.DialogSessionRepository;
 import backend.academy.linktracker.bot.service.DialogMessageService;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,7 @@ public class CommandDispatcher {
     private final UnknownCommandHandler unknownHandler;
     private final DialogSessionRepository dialogSessionRepository;
     private final DialogMessageService dialogMessageService;
+    private final MeterRegistry meterRegistry;
 
     public SendMessage dispatch(Update update) {
         Long chatId = extractChatId(update);
@@ -40,6 +42,7 @@ public class CommandDispatcher {
 
         if (isCommand(text)) {
             String command = extractCommand(text);
+            meterRegistry.counter("command_requests", "command", command).increment();
 
             if (!BotCommands.CANCEL.equals(command) && dialogSessionRepository.existsByChatId(chatId)) {
                 dialogSessionRepository.deleteByChatId(chatId);

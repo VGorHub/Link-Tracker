@@ -26,7 +26,13 @@ public class TelegramBotCommandRegistrar {
                 .map(handler -> new BotCommand(handler.command(), handler.description()))
                 .toArray(BotCommand[]::new);
 
-        telegramApiClient.setMyCommands(commands);
-        log.info("Telegram commands were sent to Telegram API");
+        try {
+            telegramApiClient.setMyCommands(commands);
+            log.info("Telegram commands were sent to Telegram API");
+        } catch (Exception exception) {
+            log.atWarn()
+                    .setCause(exception)
+                    .log("Failed to register Telegram commands on startup, bot continues without them");
+        }
     }
 }

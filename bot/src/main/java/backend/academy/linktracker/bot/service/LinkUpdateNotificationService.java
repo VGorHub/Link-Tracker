@@ -7,6 +7,7 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UPDATE_T
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.bot.TelegramApiClient;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LinkUpdateNotificationService {
 
+    private static final String SENT_NOTIFICATION_METRIC = "sent_notification";
+
     private final TelegramApiClient telegramApiClient;
+    private final MeterRegistry meterRegistry;
 
     public void notifyChats(ProcessedLinkUpdate update) {
         if (update == null
@@ -60,6 +64,7 @@ public class LinkUpdateNotificationService {
 
             try {
                 telegramApiClient.sendMessage(chatId, message);
+                meterRegistry.counter(SENT_NOTIFICATION_METRIC).increment();
             } catch (Exception exception) {
                 log.atError()
                         .setMessage("Failed to send link update notification")

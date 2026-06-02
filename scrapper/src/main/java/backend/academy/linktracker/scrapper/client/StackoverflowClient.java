@@ -8,6 +8,7 @@ import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuest
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackoverflowQuestionsResponse;
 import backend.academy.linktracker.scrapper.exception.ExternalClientException;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import io.micrometer.core.annotation.Timed;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,10 @@ import org.springframework.web.client.RestClient;
 
 @Component
 @RequiredArgsConstructor
+@Timed(
+        value = "request_duration_ms_total",
+        extraTags = {"scope", "external_source", "scope_type", "stackoverflow"},
+        histogram = true)
 public class StackoverflowClient {
 
     private static final String STACKOVERFLOW_SOURCE = "StackOverflow";

@@ -16,6 +16,7 @@ import backend.academy.linktracker.bot.repository.DialogSessionRepository;
 import backend.academy.linktracker.bot.service.DialogMessageService;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,8 +40,12 @@ class CommandDispatcherTest {
 
     @Test
     void shouldReturnNullWhenUpdateHasNoChat() {
-        CommandDispatcher dispatcher =
-                new CommandDispatcher(List.of(handler), unknownHandler, dialogSessionRepository, dialogMessageService);
+        CommandDispatcher dispatcher = new CommandDispatcher(
+                List.of(handler),
+                unknownHandler,
+                dialogSessionRepository,
+                dialogMessageService,
+                new SimpleMeterRegistry());
 
         SendMessage result = dispatcher.dispatch(withoutChatUpdate());
 
@@ -54,8 +59,12 @@ class CommandDispatcherTest {
         when(dialogSessionRepository.existsByChatId(1L)).thenReturn(true);
         when(handler.supports("/start")).thenReturn(true);
         when(handler.handle(update)).thenReturn(expected);
-        CommandDispatcher dispatcher =
-                new CommandDispatcher(List.of(handler), unknownHandler, dialogSessionRepository, dialogMessageService);
+        CommandDispatcher dispatcher = new CommandDispatcher(
+                List.of(handler),
+                unknownHandler,
+                dialogSessionRepository,
+                dialogMessageService,
+                new SimpleMeterRegistry());
 
         SendMessage result = dispatcher.dispatch(update);
 
@@ -70,8 +79,12 @@ class CommandDispatcherTest {
         SendMessage expected = new SendMessage(1L, "cancel");
         when(handler.supports("/cancel")).thenReturn(true);
         when(handler.handle(update)).thenReturn(expected);
-        CommandDispatcher dispatcher =
-                new CommandDispatcher(List.of(handler), unknownHandler, dialogSessionRepository, dialogMessageService);
+        CommandDispatcher dispatcher = new CommandDispatcher(
+                List.of(handler),
+                unknownHandler,
+                dialogSessionRepository,
+                dialogMessageService,
+                new SimpleMeterRegistry());
 
         SendMessage result = dispatcher.dispatch(update);
 
@@ -83,8 +96,12 @@ class CommandDispatcherTest {
     void shouldRouteDialogMessageWhenDialogExists() {
         when(dialogSessionRepository.existsByChatId(1L)).thenReturn(true);
         when(dialogMessageService.handle(1L, "hello")).thenReturn(new SendMessage(1L, "reply"));
-        CommandDispatcher dispatcher =
-                new CommandDispatcher(List.of(handler), unknownHandler, dialogSessionRepository, dialogMessageService);
+        CommandDispatcher dispatcher = new CommandDispatcher(
+                List.of(handler),
+                unknownHandler,
+                dialogSessionRepository,
+                dialogMessageService,
+                new SimpleMeterRegistry());
 
         SendMessage result = dispatcher.dispatch(editedMessageUpdate(1L, "hello"));
 
@@ -97,8 +114,12 @@ class CommandDispatcherTest {
         when(dialogSessionRepository.existsByChatId(1L)).thenReturn(false);
         when(handler.supports("/missing")).thenReturn(false);
         when(unknownHandler.handle(1L)).thenReturn(new SendMessage(1L, "unknown"));
-        CommandDispatcher dispatcher =
-                new CommandDispatcher(List.of(handler), unknownHandler, dialogSessionRepository, dialogMessageService);
+        CommandDispatcher dispatcher = new CommandDispatcher(
+                List.of(handler),
+                unknownHandler,
+                dialogSessionRepository,
+                dialogMessageService,
+                new SimpleMeterRegistry());
 
         SendMessage result = dispatcher.dispatch(messageUpdate(1L, "/missing"));
 

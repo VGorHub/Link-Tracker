@@ -13,13 +13,14 @@ import backend.academy.linktracker.api.dto.Priority;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.bot.TelegramApiClient;
 import backend.academy.linktracker.bot.support.SentTelegramMessage;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -31,8 +32,12 @@ class LinkUpdateNotificationServiceTest {
     @Mock
     private TelegramApiClient telegramApiClient;
 
-    @InjectMocks
     private LinkUpdateNotificationService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new LinkUpdateNotificationService(telegramApiClient, new SimpleMeterRegistry());
+    }
 
     @Test
     void shouldSkipEmptyUpdate() {

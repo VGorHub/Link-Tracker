@@ -1,0 +1,210 @@
+{
+  "uid": "link-tracker",
+  "title": "LinkTracker — RED & Business",
+  "tags": ["link-tracker"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "app",
+        "label": "Приложение",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(http_server_requests_seconds_count, application)",
+        "includeAll": true,
+        "multi": true,
+        "refresh": 2,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "RED · Rate (запросов/с)",
+      "description": "Пропускная способность HTTP-эндпоинтов сервиса (Rate из RED).",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=~\"$app\"}[1m]))",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "RED · Errors (5xx/с)",
+      "description": "Количество проваленных (5xx) запросов в секунду (Errors из RED).",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=~\"$app\", status=~\"5..\"}[1m]))",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "RED · Duration (p50/p95/p99)",
+      "description": "Перцентили времени обработки HTTP-запроса (Duration/Latency из RED).",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=~\"$app\"}[5m])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=~\"$app\"}[5m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=~\"$app\"}[5m])))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Память JVM по типу",
+      "description": "Используемая память приложения с разделением по области (heap / nonheap).",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application, area) (jvm_memory_used_bytes{application=~\"$app\"})",
+          "legendFormat": "{{application}} · {{area}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Scrapper · Активные ссылки по домену",
+      "description": "Количество ссылок в БД, поставленных на мониторинг, с разделением по домену.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tracked_source) (links_on_track_total{application=\"scrapper\"})",
+          "legendFormat": "{{tracked_source}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Scrapper · Длительность scrape по источнику (p50/p95/p99)",
+      "description": "Перцентили времени одной операции обращения к внешнему источнику по домену.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le, scope_type) (rate(request_duration_ms_total_seconds_bucket{application=\"scrapper\", scope=\"external_source\"}[5m])))",
+          "legendFormat": "p50 · {{scope_type}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, scope_type) (rate(request_duration_ms_total_seconds_bucket{application=\"scrapper\", scope=\"external_source\"}[5m])))",
+          "legendFormat": "p95 · {{scope_type}}"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le, scope_type) (rate(request_duration_ms_total_seconds_bucket{application=\"scrapper\", scope=\"external_source\"}[5m])))",
+          "legendFormat": "p99 · {{scope_type}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Scrapper · Запросы к API (rate по источнику)",
+      "description": "Количество запросов к API scrapper в секунду с разделением по источнику.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (source) (rate(api_requests_total{application=\"scrapper\"}[1m]))",
+          "legendFormat": "{{source}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Bot · Длительность обработки команды (p50/p95/p99)",
+      "description": "Перцентили времени обработки одной команды в Bot-сервисе.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(command_duration_ms_total_seconds_bucket{application=\"bot\"}[5m])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(command_duration_ms_total_seconds_bucket{application=\"bot\"}[5m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(command_duration_ms_total_seconds_bucket{application=\"bot\"}[5m])))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Bot · Запросы в Telegram (команды/с)",
+      "description": "Количество обработанных команд бота в секунду (пользовательские сообщения).",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (command) (rate(command_requests_total{application=\"bot\"}[1m]))",
+          "legendFormat": "{{command}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Bot · Отправленные нотификации (rate)",
+      "description": "Количество отправленных в Telegram нотификаций в секунду.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum (rate(sent_notification_total{application=\"bot\"}[1m]))",
+          "legendFormat": "sent notifications"
+        }
+      ]
+    }
+  ]
+}
