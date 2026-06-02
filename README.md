@@ -26,6 +26,8 @@ LinkTracker – Telegram-бот, который отслеживает изме�
 
 2. Поднять весь проект одной командой:
    Убедиться что свободны порты: scrapper `8081`, bot `8080`, ai-agent `8082`, Kafka UI `8090`.
+
    ```shell
    docker compose up --build
    ```
+
