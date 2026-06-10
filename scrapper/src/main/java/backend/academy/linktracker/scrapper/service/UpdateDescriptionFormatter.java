@@ -11,7 +11,7 @@ import org.apache.commons.text.StringEscapeUtils;
 @UtilityClass
 public class UpdateDescriptionFormatter {
 
-    private static final int PREVIEW_LIMIT = 200;
+    private static final int PREVIEW_LIMIT = 1200;
 
     public static String formatGithub(GithubIssueResponse issue) {
         String type = issue.isPullRequest() ? "PR" : "Issue";
@@ -54,7 +54,7 @@ public class UpdateDescriptionFormatter {
             return normalized;
         }
 
-        return normalized.substring(0, PREVIEW_LIMIT);
+        return normalized.substring(0, PREVIEW_LIMIT).trim();
     }
 
     private static String normalizeText(String rawText) {

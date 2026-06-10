@@ -6,7 +6,7 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UPDATE_T
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
-import backend.academy.linktracker.bot.TelegramApiClient;
+import backend.academy.linktracker.bot.channel.NotificationChannel;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class LinkUpdateNotificationService {
 
     private static final String SENT_NOTIFICATION_METRIC = "sent_notification";
 
-    private final TelegramApiClient telegramApiClient;
+    private final List<NotificationChannel> notificationChannels;
     private final MeterRegistry meterRegistry;
 
     public void notifyChats(ProcessedLinkUpdate update) {
@@ -57,22 +57,31 @@ public class LinkUpdateNotificationService {
     }
 
     private void sendToChats(Long linkId, String url, List<Long> chatIds, String message) {
+        List<NotificationChannel> activeChannels = notificationChannels.stream()
+                .filter(NotificationChannel::enabled)
+                .toList();
+
         for (Long chatId : chatIds) {
             if (chatId == null) {
                 continue;
             }
 
-            try {
-                telegramApiClient.sendMessage(chatId, message);
-                meterRegistry.counter(SENT_NOTIFICATION_METRIC).increment();
-            } catch (Exception exception) {
-                log.atError()
-                        .setMessage("Failed to send link update notification")
-                        .addKeyValue("chatId", chatId)
-                        .addKeyValue("linkId", linkId)
-                        .addKeyValue("url", url)
-                        .setCause(exception)
-                        .log();
+            for (NotificationChannel channel : activeChannels) {
+                try {
+                    channel.sendMessage(chatId, message);
+                    meterRegistry
+                            .counter(SENT_NOTIFICATION_METRIC, "channel", channel.name())
+                            .increment();
+                } catch (Exception exception) {
+                    log.atError()
+                            .setMessage("Failed to send link update notification")
+                            .addKeyValue("channel", channel.name())
+                            .addKeyValue("chatId", chatId)
+                            .addKeyValue("linkId", linkId)
+                            .addKeyValue("url", url)
+                            .setCause(exception)
+                            .log();
+                }
             }
         }
 

@@ -5,6 +5,8 @@ app:
     connect-timeout: 3s
     read-timeout: 5s
     update-listener-sleep: 1s
+    update-listener:
+      enabled: false
     debug: true
 
 spring:

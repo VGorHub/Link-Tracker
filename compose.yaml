@@ -389,6 +389,7 @@ services:
         condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      HUGGINGFACE_API_URL: ${HUGGINGFACE_API_URL:-https://router.huggingface.co/hf-inference/models}
       HUGGINGFACE_TOKEN: ${HUGGINGFACE_TOKEN}
       HUGGINGFACE_MODEL: ${HUGGINGFACE_MODEL}
     ports:

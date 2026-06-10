@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 class UpdateDescriptionFormatterTest {
 
     @Test
-    void shouldTrimPreviewToTwoHundredCharacters() {
-        String preview = UpdateDescriptionFormatter.preview("a".repeat(250));
+    void shouldTrimPreviewToSummarizationFriendlyLength() {
+        String preview = UpdateDescriptionFormatter.preview("a".repeat(1_250));
 
-        assertEquals(200, preview.length());
+        assertEquals(1_200, preview.length());
     }
 
     @Test

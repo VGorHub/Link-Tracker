@@ -5,13 +5,14 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UPDATE_P
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import backend.academy.linktracker.api.dto.Priority;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
-import backend.academy.linktracker.bot.TelegramApiClient;
+import backend.academy.linktracker.bot.channel.NotificationChannel;
 import backend.academy.linktracker.bot.support.SentTelegramMessage;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.Arrays;
@@ -30,13 +31,15 @@ class LinkUpdateNotificationServiceTest {
     private static final String URL = "https://github.com/test-owner/test-repo";
 
     @Mock
-    private TelegramApiClient telegramApiClient;
+    private NotificationChannel telegramChannel;
 
     private LinkUpdateNotificationService service;
 
     @BeforeEach
     void setUp() {
-        service = new LinkUpdateNotificationService(telegramApiClient, new SimpleMeterRegistry());
+        lenient().when(telegramChannel.enabled()).thenReturn(true);
+        lenient().when(telegramChannel.name()).thenReturn("telegram");
+        service = new LinkUpdateNotificationService(List.of(telegramChannel), new SimpleMeterRegistry());
     }
 
     @Test
@@ -45,7 +48,7 @@ class LinkUpdateNotificationServiceTest {
 
         service.notifyChats(update);
 
-        verify(telegramApiClient, never()).sendMessage(anyLong(), anyString());
+        verify(telegramChannel, never()).sendMessage(anyLong(), anyString());
     }
 
     @Test
@@ -59,7 +62,7 @@ class LinkUpdateNotificationServiceTest {
 
         ArgumentCaptor<Long> chatIdCaptor = ArgumentCaptor.forClass(Long.class);
         ArgumentCaptor<String> messageCaptor = ArgumentCaptor.forClass(String.class);
-        verify(telegramApiClient, times(2)).sendMessage(chatIdCaptor.capture(), messageCaptor.capture());
+        verify(telegramChannel, times(2)).sendMessage(chatIdCaptor.capture(), messageCaptor.capture());
         assertEquals(
                 List.of(new SentTelegramMessage(10L, expectedMessage), new SentTelegramMessage(20L, expectedMessage)),
                 IntStream.range(0, chatIdCaptor.getAllValues().size())
