@@ -9,9 +9,15 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class UpdateFilter {
 
+    public static final String HEARTBEAT_URL = "system:heartbeat";
+
     private final AiAgentProperties properties;
 
     public boolean accept(RawLinkUpdate update) {
+        if (HEARTBEAT_URL.equals(update.getUrl())) {
+            return true;
+        }
+
         String description = update.getDescription();
 
         if (description.length() < properties.getFiltering().getMinLength()) {

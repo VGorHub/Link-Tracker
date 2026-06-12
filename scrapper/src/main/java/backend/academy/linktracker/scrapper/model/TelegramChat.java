@@ -11,4 +11,5 @@ import lombok.Setter;
 @AllArgsConstructor
 public class TelegramChat {
     private long id;
+    private ChatChannel channel = ChatChannel.TELEGRAM;
 }

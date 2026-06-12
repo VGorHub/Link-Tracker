@@ -1,12 +1,10 @@
 package backend.academy.linktracker.bot.channel;
 
+import backend.academy.linktracker.api.dto.ChatChannel;
+import backend.academy.linktracker.bot.commands.BotCommands;
 import backend.academy.linktracker.bot.commands.CommandDispatcher;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import com.pengrad.telegrambot.utility.BotUtils;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,9 +17,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class MaxUpdateListener {
 
+    private static final String BOT_STARTED_UPDATE_TYPE = "bot_started";
+
     private final MaxApiClient maxApiClient;
     private final CommandDispatcher dispatcher;
-    private final ObjectMapper objectMapper;
 
     private Long marker;
 
@@ -46,15 +45,15 @@ public class MaxUpdateListener {
 
     private void handleUpdate(MaxUpdatesResponse.MaxUpdate update) {
         Long chatId = update.chatId();
-        String text = update.text();
+        String text = resolveText(update);
 
         if (chatId == null || text == null || text.isBlank()) {
             return;
         }
 
         try {
-            Update telegramUpdate = BotUtils.parseUpdate(toTelegramUpdateJson(chatId, text));
-            SendMessage response = dispatcher.dispatch(telegramUpdate);
+            Update telegramUpdate = SyntheticTelegramUpdates.fromText(chatId, text);
+            SendMessage response = dispatcher.dispatch(telegramUpdate, ChatChannel.MAX);
 
             if (response != null) {
                 Object responseText = response.getParameters().get("text");
@@ -70,10 +69,10 @@ public class MaxUpdateListener {
         }
     }
 
-    private String toTelegramUpdateJson(long chatId, String text) throws JsonProcessingException {
-        Map<String, Object> chat = Map.of("id", chatId, "type", "private");
-        Map<String, Object> message = Map.of("message_id", 0, "date", 0, "chat", chat, "text", text);
-        Map<String, Object> update = Map.of("update_id", 0, "message", message);
-        return objectMapper.writeValueAsString(update);
+    private String resolveText(MaxUpdatesResponse.MaxUpdate update) {
+        if (BOT_STARTED_UPDATE_TYPE.equals(update.updateType())) {
+            return BotCommands.START;
+        }
+        return update.text();
     }
 }

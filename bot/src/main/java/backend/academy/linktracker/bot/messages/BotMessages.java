@@ -11,6 +11,8 @@ public class BotMessages {
     public static final String UNTRACK_LINK_REQUEST = "Отправьте ссылку, которую нужно перестать отслеживать.";
 
     public static final String INVALID_LINK_RESPONSE = "Некорректная ссылка. Отправьте корректный URL.";
+    public static final String UNSUPPORTED_LINK_RESPONSE =
+            "Ссылка не поддерживается. Команда /sources покажет список поддерживаемых ресурсов.";
     public static final String LINK_ALREADY_TRACKED_RESPONSE = "Ссылка уже отслеживается.";
     public static final String LINK_TRACKED_RESPONSE = "Ссылка добавлена в список отслеживания.";
     public static final String LINK_NOT_FOUND_RESPONSE = "Эта ссылка не отслеживается.";
@@ -36,4 +38,10 @@ public class BotMessages {
             "Обновление по отслеживаемой ссылке%n%nПриоритет: %s%nСсылка: %s%nОписание: %s%n";
 
     public static final String LINK_UPDATE_DEFAULT_DESCRIPTION = "Обнаружены изменения.";
+
+    public static final String SOURCES_DESCRIPTION = "Поддерживаемые ресурсы";
+    public static final String SOURCES_HEADER = "Поддерживаемые ресурсы:\n";
+    public static final String SOURCES_ITEM_TEMPLATE = "• %s — %s%n  Пример: %s%n";
+    public static final String SOURCES_UNAVAILABLE_RESPONSE =
+            "Не удалось получить список поддерживаемых ресурсов. Попробуйте позже.";
 }

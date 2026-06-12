@@ -20,6 +20,7 @@ public class MaxConfiguration {
         return RestClient.builder()
                 .requestFactory(requestFactory)
                 .baseUrl(properties.getUrl())
+                .defaultHeader("Authorization", properties.getToken())
                 .build();
     }
 }

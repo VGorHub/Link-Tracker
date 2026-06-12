@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.PersistenceAccessType;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -36,7 +37,7 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldStoreChatLinkSubscriptionAndTagsInDatabase() {
-        TelegramChat chat = telegramChatRepository.save(new TelegramChat(123L));
+        TelegramChat chat = telegramChatRepository.save(new TelegramChat(123L, ChatChannel.TELEGRAM));
         Link link = linkRepository.save(new Link(0L, "https://github.com/test/repo", LinkSource.GITHUB, null, null));
 
         Subscription subscription =
@@ -61,7 +62,7 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldRemoveSubscriptionAndCascadeDeleteTags() {
-        telegramChatRepository.save(new TelegramChat(123L));
+        telegramChatRepository.save(new TelegramChat(123L, ChatChannel.TELEGRAM));
         Link link = linkRepository.save(
                 new Link(0L, "https://stackoverflow.com/questions/1", LinkSource.STACKOVERFLOW, null, null));
         subscriptionRepository.save(new Subscription(123L, link.getId(), List.of("orm", "sql")));
@@ -76,7 +77,7 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldFailOnDuplicateLinkAndDuplicateSubscription() {
-        telegramChatRepository.save(new TelegramChat(123L));
+        telegramChatRepository.save(new TelegramChat(123L, ChatChannel.TELEGRAM));
         Link link =
                 linkRepository.save(new Link(0L, "https://github.com/test/duplicate", LinkSource.GITHUB, null, null));
         subscriptionRepository.save(new Subscription(123L, link.getId(), List.of("java")));
@@ -86,6 +87,21 @@ class SqlRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThrows(DataIntegrityViolationException.class, () -> linkRepository.save(duplicateLink));
 
         assertThrows(DataIntegrityViolationException.class, () -> subscriptionRepository.save(duplicateSubscription));
+    }
+
+    @Test
+    void shouldStoreChannelAndFindChatsByLinkId() {
+        telegramChatRepository.save(new TelegramChat(777L, ChatChannel.MAX));
+        Link link = linkRepository.save(new Link(0L, "https://github.com/test/channel", LinkSource.GITHUB, null, null));
+        subscriptionRepository.save(new Subscription(777L, link.getId(), List.of()));
+
+        TelegramChat stored = telegramChatRepository.findById(777L).orElseThrow();
+        assertEquals(ChatChannel.MAX, stored.getChannel());
+
+        List<TelegramChat> chats = subscriptionRepository.findChatsByLinkId(link.getId());
+        assertEquals(1, chats.size());
+        assertEquals(777L, chats.getFirst().getId());
+        assertEquals(ChatChannel.MAX, chats.getFirst().getChannel());
     }
 
     @Test

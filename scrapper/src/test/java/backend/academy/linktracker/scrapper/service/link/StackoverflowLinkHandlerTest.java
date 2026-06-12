@@ -34,4 +34,11 @@ class StackoverflowLinkHandlerTest {
                 UnsupportedLinkException.class,
                 () -> handler.parse("https://stackoverflow.com/questions/not-a-number"));
     }
+
+    @Test
+    void shouldDescribeSource() {
+        assertEquals("StackOverflow", handler.displayName());
+        assertFalse(handler.description().isBlank());
+        assertTrue(handler.exampleUrl().startsWith("https://stackoverflow.com"));
+    }
 }

@@ -8,4 +8,8 @@
     <changeSet id="001-init-schema" author="codex">
         <sqlFile path="db/changelog/sql/001_init_schema.sql" relativeToChangelogFile="false"/>
     </changeSet>
+
+    <changeSet id="002-add-channel-to-chat" author="codex">
+        <sqlFile path="db/changelog/sql/002_add_channel_to_chat.sql" relativeToChangelogFile="false"/>
+    </changeSet>
 </databaseChangeLog>

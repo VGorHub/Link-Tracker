@@ -9,4 +9,10 @@ public interface LinkHandler {
     LinkSource source();
 
     ParsedLink parse(String url);
+
+    String displayName();
+
+    String description();
+
+    String exampleUrl();
 }

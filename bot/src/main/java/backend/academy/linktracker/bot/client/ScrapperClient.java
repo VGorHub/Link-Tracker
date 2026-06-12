@@ -2,8 +2,10 @@ package backend.academy.linktracker.bot.client;
 
 import backend.academy.linktracker.api.dto.AddLinkRequest;
 import backend.academy.linktracker.api.dto.ApiErrorResponse;
+import backend.academy.linktracker.api.dto.ChatChannel;
 import backend.academy.linktracker.api.dto.LinkResponse;
 import backend.academy.linktracker.api.dto.ListLinksResponse;
+import backend.academy.linktracker.api.dto.ListSourcesResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,22 +28,31 @@ import org.springframework.web.client.RestClient;
 public class ScrapperClient {
 
     private static final String TG_CHAT_ID_HEADER = "Tg-Chat-Id";
+    private static final String CHANNEL_HEADER = "Channel";
     public static final String CHAT_ID = "chatId";
     public static final String LINKS = "/links";
 
     private final RestClient scrapperRestClient;
 
     public void registerChat(long chatId) {
+        registerChat(chatId, ChatChannel.TELEGRAM);
+    }
+
+    public void registerChat(long chatId, ChatChannel channel) {
         scrapperRestClient
                 .post()
                 .uri("/tg-chat/{id}", chatId)
+                .header(CHANNEL_HEADER, channel.getValue())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, response) -> {
                     throw buildException(response);
                 })
                 .toBodilessEntity();
 
-        log.atInfo().addKeyValue(CHAT_ID, chatId).log("Chat registered in scrapper");
+        log.atInfo()
+                .addKeyValue(CHAT_ID, chatId)
+                .addKeyValue("channel", channel)
+                .log("Chat registered in scrapper");
     }
 
     public void deleteChat(long chatId) {
@@ -87,6 +98,25 @@ public class ScrapperClient {
         }
 
         return URI.create("%s?tag=%s".formatted(LINKS, tag.trim()));
+    }
+
+    public ListSourcesResponse getSources() {
+        ListSourcesResponse response = scrapperRestClient
+                .get()
+                .uri(LINKS + "/sources")
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, (request, httpResponse) -> {
+                    throw buildException(httpResponse);
+                })
+                .body(ListSourcesResponse.class);
+
+        log.atInfo()
+                .addKeyValue(
+                        "sourcesCount",
+                        response == null ? null : response.getSources().size())
+                .log("Supported sources loaded from scrapper");
+
+        return response;
     }
 
     public LinkResponse addLink(long chatId, AddLinkRequest request) {

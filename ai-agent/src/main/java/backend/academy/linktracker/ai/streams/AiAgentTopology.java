@@ -7,10 +7,12 @@ import backend.academy.linktracker.ai.summarization.Summarizer;
 import backend.academy.linktracker.api.dto.Priority;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
 import backend.academy.linktracker.api.dto.RawLinkUpdate;
+import backend.academy.linktracker.api.dto.UpdateRecipient;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.KeyValue;
 import org.apache.kafka.streams.StreamsBuilder;
@@ -25,9 +27,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.support.serializer.JacksonJsonSerde;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class AiAgentTopology {
+
+    private static final long HEARTBEAT_CHAT_ID = 0L;
+    private static final String PREVIEW_MARKER = "Превью: ";
 
     private final UpdateFilter updateFilter;
     private final Summarizer summarizer;
@@ -55,6 +61,7 @@ public class AiAgentTopology {
                         Materialized.with(Serdes.Long(), jsonSerde(UpdateGroup.class)))
                 .suppress(Suppressed.untilWindowCloses(BufferConfig.unbounded()))
                 .toStream()
+                .filter((windowedKey, group) -> windowedKey.key() != HEARTBEAT_CHAT_ID)
                 .map((windowedKey, group) ->
                         KeyValue.pair(String.valueOf(windowedKey.key()), toProcessed(windowedKey.key(), group)))
                 .to(
@@ -65,27 +72,62 @@ public class AiAgentTopology {
     private ClassifiedUpdate classify(RawLinkUpdate update) {
         Priority priority = priorityClassifier.classify(update.getDescription());
         String description = summarizeIfNeeded(update.getDescription());
-        return new ClassifiedUpdate(update.getId(), update.getUrl(), description, update.getTgChatIds(), priority);
+        return new ClassifiedUpdate(update.getId(), update.getUrl(), description, resolveRecipients(update), priority);
+    }
+
+    private List<UpdateRecipient> resolveRecipients(RawLinkUpdate update) {
+        if (update.getRecipients() != null && !update.getRecipients().isEmpty()) {
+            return update.getRecipients();
+        }
+
+        return update.getTgChatIds().stream()
+                .map(chatId -> new UpdateRecipient(null, chatId))
+                .toList();
     }
 
     private String summarizeIfNeeded(String description) {
-        if (description.length() <= properties.getSummarization().getThreshold()) {
+        int markerIndex = description.indexOf(PREVIEW_MARKER);
+        String header = markerIndex >= 0 ? description.substring(0, markerIndex + PREVIEW_MARKER.length()) : "";
+        String body = markerIndex >= 0 ? description.substring(markerIndex + PREVIEW_MARKER.length()) : description;
+
+        if (body.length() <= properties.getSummarization().getThreshold()) {
             return description;
         }
-        return summarizer.summarize(description);
+
+        try {
+            return header + summarizer.summarize(body);
+        } catch (Exception exception) {
+            log.atWarn()
+                    .setMessage("Summarization failed, falling back to original description")
+                    .setCause(exception)
+                    .log();
+            return description;
+        }
     }
 
     private List<KeyValue<Long, ChatUpdate>> explodePerChat(ClassifiedUpdate update) {
-        ChatUpdate chatUpdate = new ChatUpdate(update.id(), update.url(), update.description(), update.priority());
-        return update.tgChatIds().stream()
-                .map(chatId -> KeyValue.pair(chatId, chatUpdate))
+        return update.recipients().stream()
+                .map(recipient -> KeyValue.pair(
+                        recipient.getChatId(),
+                        new ChatUpdate(
+                                update.id(),
+                                update.url(),
+                                update.description(),
+                                recipient.getChannel(),
+                                update.priority())))
                 .toList();
     }
 
     private ProcessedLinkUpdate toProcessed(Long chatId, UpdateGroup group) {
         String description = group.size() == 1 ? group.descriptions().getFirst() : numberedList(group.descriptions());
-        return new ProcessedLinkUpdate(
+        ProcessedLinkUpdate processed = new ProcessedLinkUpdate(
                 group.firstId(), group.firstUrl(), description, List.of(chatId), group.priority());
+
+        if (group.channel() != null) {
+            processed.recipients(List.of(new UpdateRecipient(group.channel(), chatId)));
+        }
+
+        return processed;
     }
 
     private String numberedList(List<String> descriptions) {

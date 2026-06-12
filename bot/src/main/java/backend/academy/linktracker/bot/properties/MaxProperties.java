@@ -21,13 +21,15 @@ public class MaxProperties {
 
     private String token;
 
+    private int longPollTimeout = 25;
+
     @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
     private Duration connectTimeout = Duration.ofSeconds(3);
 
     @NotNull
     @DurationUnit(ChronoUnit.MILLIS)
-    private Duration readTimeout = Duration.ofSeconds(5);
+    private Duration readTimeout = Duration.ofSeconds(35);
 
     @NotNull
     @DurationUnit(ChronoUnit.MILLIS)

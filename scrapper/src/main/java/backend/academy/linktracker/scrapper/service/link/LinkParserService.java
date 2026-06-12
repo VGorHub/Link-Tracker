@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.service.link;
 
+import backend.academy.linktracker.api.dto.LinkSourceInfo;
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import java.net.URI;
@@ -17,6 +18,12 @@ public class LinkParserService {
 
     public LinkSource detectSource(String url) {
         return findHandler(url).source();
+    }
+
+    public List<LinkSourceInfo> describeSources() {
+        return handlers.stream()
+                .map(handler -> new LinkSourceInfo(handler.displayName(), handler.description(), handler.exampleUrl()))
+                .toList();
     }
 
     public ParsedLink parse(String url) {

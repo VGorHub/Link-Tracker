@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.repository.memory;
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -28,8 +29,13 @@ public class InMemoryLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<Link> claimNextBatch(int limit) {
-        return linksById.values().stream().sorted(NEXT_BATCH_ORDER).limit(limit).toList();
+    public List<Link> claimNextBatch(int limit, Instant checkedBefore) {
+        return linksById.values().stream()
+                .filter(link -> link.getLastCheckedAt() == null
+                        || link.getLastCheckedAt().isBefore(checkedBefore))
+                .sorted(NEXT_BATCH_ORDER)
+                .limit(limit)
+                .toList();
     }
 
     @Override

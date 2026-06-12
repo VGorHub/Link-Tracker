@@ -9,9 +9,10 @@ paths:
       tags:
         - Scrapper
       operationId: registerTgChat
-      summary: Register Telegram chat in scrapper
+      summary: Register messenger chat in scrapper
       parameters:
         - $ref: '#/components/parameters/TelegramChatIdPath'
+        - $ref: '#/components/parameters/ChannelHeader'
       responses:
         '200':
           description: Chat registered
@@ -113,6 +114,21 @@ paths:
           $ref: '#/components/responses/ApiErrorResponse'
         '500':
           $ref: '#/components/responses/ApiErrorResponse'
+  /links/sources:
+    get:
+      tags:
+        - Scrapper
+      operationId: getSupportedSources
+      summary: Get supported link sources
+      responses:
+        '200':
+          description: Supported sources list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSourcesResponse'
+        '500':
+          $ref: '#/components/responses/ApiErrorResponse'
   /updates:
     post:
       tags:
@@ -150,6 +166,12 @@ components:
         type: integer
         format: int64
         minimum: 1
+    ChannelHeader:
+      name: Channel
+      in: header
+      required: false
+      schema:
+        $ref: '#/components/schemas/ChatChannel'
   responses:
     ApiErrorResponse:
       description: Error response
@@ -207,6 +229,28 @@ components:
           type: integer
           format: int32
           minimum: 0
+    LinkSourceInfo:
+      type: object
+      required:
+        - name
+        - description
+        - example
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        example:
+          type: string
+    ListSourcesResponse:
+      type: object
+      required:
+        - sources
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkSourceInfo'
     LinkUpdateRequest:
       type: object
       required:
@@ -227,6 +271,10 @@ components:
           items:
             type: integer
             format: int64
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateRecipient'
     RawLinkUpdate:
       type: object
       required:
@@ -249,6 +297,10 @@ components:
           items:
             type: integer
             format: int64
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateRecipient'
     ProcessedLinkUpdate:
       type: object
       required:
@@ -270,6 +322,10 @@ components:
           items:
             type: integer
             format: int64
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateRecipient'
         priority:
           $ref: '#/components/schemas/Priority'
     Priority:
@@ -278,6 +334,23 @@ components:
         - LOW
         - MEDIUM
         - HIGH
+    ChatChannel:
+      type: string
+      enum:
+        - TELEGRAM
+        - MAX
+        - VK
+    UpdateRecipient:
+      type: object
+      required:
+        - channel
+        - chatId
+      properties:
+        channel:
+          $ref: '#/components/schemas/ChatChannel'
+        chatId:
+          type: integer
+          format: int64
     ApiErrorResponse:
       type: object
       required:

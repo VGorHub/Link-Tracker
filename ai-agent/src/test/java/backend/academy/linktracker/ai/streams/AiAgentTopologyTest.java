@@ -174,6 +174,57 @@ class AiAgentTopologyTest {
     }
 
     @Test
+    void shouldSummarizeOnlyPreviewBodyKeepingHeaderAndLink() {
+        properties.getSummarization().setThreshold(10);
+        when(summarizer.summarize("очень длинное тело новости которое нужно сократить"))
+                .thenReturn("краткая суть");
+        String description = "ТУСУР: новая публикация\nЗаголовок: С Днём России!\nСсылка: https://tusur.ru/x\n"
+                + "Превью: очень длинное тело новости которое нужно сократить";
+
+        inputTopic.pipeInput("111", rawUpdate(1L, description, List.of(111L)), 0L);
+        advanceStreamTime();
+
+        List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
+
+        assertEquals(1, records.size());
+        assertEquals(
+                "ТУСУР: новая публикация\nЗаголовок: С Днём России!\nСсылка: https://tusur.ru/x\n"
+                        + "Превью: краткая суть",
+                records.getFirst().value.getDescription());
+    }
+
+    @Test
+    void shouldFallBackToOriginalDescriptionWhenSummarizationFails() {
+        properties.getSummarization().setThreshold(10);
+        when(summarizer.summarize(anyString()))
+                .thenThrow(new backend.academy.linktracker.ai.summarization.SummarizationException(
+                        "Ошибка при вызове summarization API", new RuntimeException("timeout")));
+        String longText = "очень длинное обновление которое не удалось сократить из-за сбоя внешнего api";
+
+        inputTopic.pipeInput("111", rawUpdate(1L, longText, List.of(111L)), 0L);
+        advanceStreamTime();
+
+        List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
+
+        assertEquals(1, records.size());
+        assertEquals(longText, records.getFirst().value.getDescription());
+    }
+
+    @Test
+    void shouldCloseWindowsWithHeartbeatWithoutPublishingIt() {
+        inputTopic.pipeInput("111", rawUpdate(1L, "Обычное обновление страницы профиля", List.of(111L)), 0L);
+        inputTopic.pipeInput(
+                "system:heartbeat",
+                new RawLinkUpdate(0L, "system:heartbeat", "тик", List.of(0L)),
+                WINDOW_CLOSE_TIMESTAMP);
+
+        List<KeyValue<String, ProcessedLinkUpdate>> records = outputTopic.readKeyValuesToList();
+
+        assertEquals(1, records.size());
+        assertEquals("111", records.getFirst().key);
+    }
+
+    @Test
     void shouldNotPublishFilteredUpdate() {
         inputTopic.pipeInput("111", rawUpdate(1L, "spam рекламное предложение здесь", List.of(111L)), 0L);
         advanceStreamTime();

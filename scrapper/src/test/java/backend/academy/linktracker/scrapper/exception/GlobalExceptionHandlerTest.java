@@ -30,6 +30,53 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void shouldMapChatAlreadyRegisteredToConflict() {
+        ResponseEntity<ApiErrorResponse> response =
+                handler.handleChatAlreadyRegistered(new ChatAlreadyRegisteredException(1L));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("409", response.getBody().getCode());
+    }
+
+    @Test
+    void shouldMapLinkAlreadyExistsToConflict() {
+        ResponseEntity<ApiErrorResponse> response =
+                handler.handleLinkAlreadyExists(new LinkAlreadyExistsException("https://github.com/owner/repo"));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    }
+
+    @Test
+    void shouldMapLinkNotFoundToNotFound() {
+        ResponseEntity<ApiErrorResponse> response = handler.handleLinkNotFound(new LinkNotFoundException(1L));
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void shouldMapExternalClientToBadGateway() {
+        ResponseEntity<ApiErrorResponse> response =
+                handler.handleExternalClient(new ExternalClientException("GitHub недоступен"));
+
+        assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
+    }
+
+    @Test
+    void shouldMapBotClientToBadGateway() {
+        ResponseEntity<ApiErrorResponse> response = handler.handleBotClient(new BotClientException("bot недоступен"));
+
+        assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
+    }
+
+    @Test
+    void shouldMapConstraintViolationToBadRequest() {
+        ResponseEntity<ApiErrorResponse> response = handler.handleConstraintViolation(
+                new jakarta.validation.ConstraintViolationException("invalid", java.util.Set.of()));
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    }
+
+    @Test
     void shouldMapUnexpectedExceptionToInternalServerError() {
         ResponseEntity<ApiErrorResponse> response = handler.handleUnexpected(new RuntimeException("boom"));
 

@@ -29,14 +29,16 @@ public class SqlLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<Link> claimNextBatch(int limit) {
-        return jdbcTemplate.query("""
+    public List<Link> claimNextBatch(int limit, Instant checkedBefore) {
+        return jdbcTemplate.query(
+                """
                 select id, url, source_type, last_snapshot, last_checked_at
                 from link
+                where last_checked_at is null or last_checked_at < ?
                 order by last_checked_at nulls first, id
                 for update skip locked
                 limit ?
-                """, (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs), limit);
+                """, (rs, ignoredRowNum) -> SqlRepositorySupport.mapLink(rs), Timestamp.from(checkedBefore), limit);
     }
 
     @Override

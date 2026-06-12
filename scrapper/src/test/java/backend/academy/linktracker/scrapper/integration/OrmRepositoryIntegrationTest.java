@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.PersistenceAccessType;
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -35,7 +36,7 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldStoreChatLinkSubscriptionAndTagsInDatabase() {
-        TelegramChat chat = telegramChatRepository.save(new TelegramChat(456L));
+        TelegramChat chat = telegramChatRepository.save(new TelegramChat(456L, ChatChannel.TELEGRAM));
         Link link =
                 linkRepository.save(new Link(0L, "https://github.com/test/orm-repo", LinkSource.GITHUB, null, null));
 
@@ -61,7 +62,7 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldRemoveSubscriptionAndCascadeDeleteTags() {
-        telegramChatRepository.save(new TelegramChat(456L));
+        telegramChatRepository.save(new TelegramChat(456L, ChatChannel.TELEGRAM));
         Link link = linkRepository.save(
                 new Link(0L, "https://stackoverflow.com/questions/456", LinkSource.STACKOVERFLOW, null, null));
         subscriptionRepository.save(new Subscription(456L, link.getId(), List.of("jpa", "tags")));
@@ -76,7 +77,7 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
 
     @Test
     void shouldFailOnDuplicateLinkAndDuplicateSubscription() {
-        telegramChatRepository.save(new TelegramChat(456L));
+        telegramChatRepository.save(new TelegramChat(456L, ChatChannel.TELEGRAM));
         Link link = linkRepository.save(
                 new Link(0L, "https://github.com/test/orm-duplicate", LinkSource.GITHUB, null, null));
         subscriptionRepository.save(new Subscription(456L, link.getId(), List.of("orm")));
@@ -86,5 +87,21 @@ class OrmRepositoryIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThrows(DataIntegrityViolationException.class, () -> linkRepository.save(duplicateLink));
 
         assertThrows(DataIntegrityViolationException.class, () -> subscriptionRepository.save(duplicateSubscription));
+    }
+
+    @Test
+    void shouldStoreChannelAndFindChatsByLinkId() {
+        telegramChatRepository.save(new TelegramChat(888L, ChatChannel.MAX));
+        Link link =
+                linkRepository.save(new Link(0L, "https://github.com/test/orm-channel", LinkSource.GITHUB, null, null));
+        subscriptionRepository.save(new Subscription(888L, link.getId(), List.of()));
+
+        TelegramChat stored = telegramChatRepository.findById(888L).orElseThrow();
+        assertEquals(ChatChannel.MAX, stored.getChannel());
+
+        List<TelegramChat> chats = subscriptionRepository.findChatsByLinkId(link.getId());
+        assertEquals(1, chats.size());
+        assertEquals(888L, chats.getFirst().getId());
+        assertEquals(ChatChannel.MAX, chats.getFirst().getChannel());
     }
 }

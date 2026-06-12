@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyRegisteredException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
@@ -40,7 +41,7 @@ class TelegramChatServiceTest {
     void shouldRegisterChat() {
         when(telegramChatRepository.existsById(123L)).thenReturn(false);
 
-        service.register(123L);
+        service.register(123L, ChatChannel.TELEGRAM);
 
         ArgumentCaptor<TelegramChat> chatCaptor = ArgumentCaptor.forClass(TelegramChat.class);
         verify(telegramChatRepository).save(chatCaptor.capture());
@@ -52,7 +53,7 @@ class TelegramChatServiceTest {
     void shouldThrowWhenRegisteringExistingChat() {
         when(telegramChatRepository.existsById(123L)).thenReturn(true);
 
-        assertThrows(ChatAlreadyRegisteredException.class, () -> service.register(123L));
+        assertThrows(ChatAlreadyRegisteredException.class, () -> service.register(123L, ChatChannel.TELEGRAM));
 
         verify(telegramChatRepository, never()).save(any(TelegramChat.class));
     }

@@ -16,7 +16,7 @@ final class OrmRepositoryMapper {
     private OrmRepositoryMapper() {}
 
     static TelegramChat toDomain(OrmTelegramChatEntity entity) {
-        return new TelegramChat(entity.getTelegramChatId());
+        return new TelegramChat(entity.getTelegramChatId(), entity.getChannel());
     }
 
     static Link toDomain(OrmLinkEntity entity) {
@@ -42,6 +42,7 @@ final class OrmRepositoryMapper {
     static OrmTelegramChatEntity toEntity(TelegramChat chat) {
         OrmTelegramChatEntity entity = new OrmTelegramChatEntity();
         entity.setTelegramChatId(chat.getId());
+        entity.setChannel(chat.getChannel());
         return entity;
     }
 

@@ -27,7 +27,8 @@ public class LinkUpdateBatchProcessor {
 
     @Transactional
     public int processNextBatch() {
-        List<Link> batch = linkRepository.claimNextBatch(schedulerProperties.getBatchSize());
+        Instant checkedBefore = Instant.now().minus(schedulerProperties.getInterval());
+        List<Link> batch = linkRepository.claimNextBatch(schedulerProperties.getBatchSize(), checkedBefore);
         for (Link link : batch) {
             processLinkSafely(link);
         }

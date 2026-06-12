@@ -2,10 +2,13 @@ package backend.academy.linktracker.scrapper.repository.memory;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnInMemoryAccess;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.repository.TelegramChatRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,11 +21,14 @@ import org.springframework.stereotype.Repository;
 public class InMemorySubscriptionRepository implements SubscriptionRepository {
 
     private final LinkRepository linkRepository;
+    private final TelegramChatRepository telegramChatRepository;
     private final Map<Long, Map<Long, Subscription>> subscriptionsByChatId = new ConcurrentHashMap<>();
     private final Map<Long, Map<Long, Subscription>> subscriptionsByLinkId = new ConcurrentHashMap<>();
 
-    public InMemorySubscriptionRepository(LinkRepository linkRepository) {
+    public InMemorySubscriptionRepository(
+            LinkRepository linkRepository, TelegramChatRepository telegramChatRepository) {
         this.linkRepository = linkRepository;
+        this.telegramChatRepository = telegramChatRepository;
     }
 
     @Override
@@ -68,6 +74,15 @@ public class InMemorySubscriptionRepository implements SubscriptionRepository {
     public List<Long> findChatIdsByLinkId(long linkId) {
         return subscriptionsByLinkId.getOrDefault(linkId, Map.of()).values().stream()
                 .map(Subscription::getChatId)
+                .toList();
+    }
+
+    @Override
+    public List<TelegramChat> findChatsByLinkId(long linkId) {
+        return findChatIdsByLinkId(linkId).stream()
+                .map(chatId -> telegramChatRepository
+                        .findById(chatId)
+                        .orElseGet(() -> new TelegramChat(chatId, ChatChannel.TELEGRAM)))
                 .toList();
     }
 

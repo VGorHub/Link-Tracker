@@ -37,7 +37,7 @@ ai-agent:
   grouping:
     window: 30s
   summarization:
-    threshold: 500
+    threshold: ${AI_SUMMARIZATION_THRESHOLD:400}
     api:
       url: ${HUGGINGFACE_API_URL:https://api-inference.huggingface.co/models}
       model: ${HUGGINGFACE_MODEL}

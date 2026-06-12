@@ -49,9 +49,21 @@ app:
     enabled: ${MAX_ENABLED:false}
     url: ${MAX_API_URL:https://botapi.max.ru}
     token: ${MAX_TOKEN:} # Use env variable. DO NOT KEEP TOKEN HERE
+    long-poll-timeout: 25
     connect-timeout: 3s
-    read-timeout: 5s
+    read-timeout: 35s
     poll-interval: 2s
+
+  vk:
+    enabled: ${VK_ENABLED:true}
+    url: ${VK_API_URL:https://api.vk.com/method}
+    token: ${VK_TOKEN:} # Use env variable. DO NOT KEEP TOKEN HERE
+    group-id: ${VK_GROUP_ID:}
+    api-version: '5.199'
+    long-poll-wait: 25
+    connect-timeout: 3s
+    read-timeout: 35s
+    poll-interval: 1s
 
   scrapper:
     base-url: http://localhost:8081

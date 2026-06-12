@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.repository.sql;
 
 import backend.academy.linktracker.scrapper.configuration.persistence.ConditionalOnSqlAccess;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.List;
@@ -106,6 +107,17 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 where s.link_id = ?
                 order by tc.telegram_chat_id
                 """, (rs, rowNum) -> rs.getLong("telegram_chat_id"), linkId);
+    }
+
+    @Override
+    public List<TelegramChat> findChatsByLinkId(long linkId) {
+        return jdbcTemplate.query("""
+                select tc.telegram_chat_id, tc.channel
+                from subscription s
+                join telegram_chat tc on tc.id = s.chat_id
+                where s.link_id = ?
+                order by tc.telegram_chat_id
+                """, (rs, rowNum) -> SqlRepositorySupport.mapTelegramChat(rs), linkId);
     }
 
     @Override

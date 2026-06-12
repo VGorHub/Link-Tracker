@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.api.dto.LinkSourceInfo;
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import java.net.URI;
@@ -50,5 +51,20 @@ class LinkParserServiceTest {
         LinkParserService service = new LinkParserService(List.of(handler));
 
         assertThrows(UnsupportedLinkException.class, () -> service.parse("https://example.com"));
+    }
+
+    @Test
+    void shouldDescribeSourcesFromHandlers() {
+        when(handler.displayName()).thenReturn("GitHub");
+        when(handler.description()).thenReturn("репозитории");
+        when(handler.exampleUrl()).thenReturn("https://github.com/owner/repo");
+        LinkParserService service = new LinkParserService(List.of(handler));
+
+        List<LinkSourceInfo> sources = service.describeSources();
+
+        assertEquals(1, sources.size());
+        assertEquals("GitHub", sources.getFirst().getName());
+        assertEquals("репозитории", sources.getFirst().getDescription());
+        assertEquals("https://github.com/owner/repo", sources.getFirst().getExample());
     }
 }

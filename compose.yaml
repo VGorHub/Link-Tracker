@@ -371,7 +371,13 @@ services:
         condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-true}
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}
+      MAX_ENABLED: ${MAX_ENABLED:-false}
+      MAX_TOKEN: ${MAX_TOKEN:-}
+      VK_ENABLED: ${VK_ENABLED:-true}
+      VK_TOKEN: ${VK_TOKEN:-}
+      VK_GROUP_ID: ${VK_GROUP_ID:-}
       APP_SCRAPPER_BASE_URL: http://scrapper:8081
     ports:
       - "8080:8080"

@@ -6,9 +6,14 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UPDATE_T
 
 import backend.academy.linktracker.api.dto.LinkUpdateRequest;
 import backend.academy.linktracker.api.dto.ProcessedLinkUpdate;
+import backend.academy.linktracker.api.dto.UpdateRecipient;
 import backend.academy.linktracker.bot.channel.NotificationChannel;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,7 +39,58 @@ public class LinkUpdateNotificationService {
         String message = LINK_UPDATE_PROCESSED_TEMPLATE.formatted(
                 update.getPriority(), update.getUrl(), resolveDescription(update.getDescription()));
 
+        if (update.getRecipients() != null && !update.getRecipients().isEmpty()) {
+            sendToRecipients(update.getId(), update.getUrl(), update.getRecipients(), message);
+            return;
+        }
+
         sendToChats(update.getId(), update.getUrl(), update.getTgChatIds(), message);
+    }
+
+    private void sendToRecipients(Long linkId, String url, List<UpdateRecipient> recipients, String message) {
+        Map<String, NotificationChannel> channelsByName = notificationChannels.stream()
+                .filter(NotificationChannel::enabled)
+                .collect(Collectors.toMap(NotificationChannel::name, Function.identity()));
+
+        for (UpdateRecipient recipient : recipients) {
+            if (recipient == null || recipient.getChatId() == null || recipient.getChannel() == null) {
+                continue;
+            }
+
+            String channelName = recipient.getChannel().getValue().toLowerCase(Locale.ROOT);
+            NotificationChannel channel = channelsByName.get(channelName);
+
+            if (channel == null) {
+                log.atWarn()
+                        .addKeyValue("channel", channelName)
+                        .addKeyValue("chatId", recipient.getChatId())
+                        .addKeyValue("linkId", linkId)
+                        .log("Notification channel is not available");
+                continue;
+            }
+
+            try {
+                channel.sendMessage(recipient.getChatId(), message);
+                meterRegistry
+                        .counter(SENT_NOTIFICATION_METRIC, "channel", channel.name())
+                        .increment();
+            } catch (Exception exception) {
+                log.atError()
+                        .setMessage("Failed to send link update notification")
+                        .addKeyValue("channel", channel.name())
+                        .addKeyValue("chatId", recipient.getChatId())
+                        .addKeyValue("linkId", linkId)
+                        .addKeyValue("url", url)
+                        .setCause(exception)
+                        .log();
+            }
+        }
+
+        log.atInfo()
+                .addKeyValue("linkId", linkId)
+                .addKeyValue("url", url)
+                .addKeyValue("recipientCount", recipients.size())
+                .log("Link update notifications sent");
     }
 
     /**

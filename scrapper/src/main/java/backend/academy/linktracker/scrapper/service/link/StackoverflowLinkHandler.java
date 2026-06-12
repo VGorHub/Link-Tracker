@@ -48,6 +48,21 @@ public class StackoverflowLinkHandler implements LinkHandler {
         }
     }
 
+    @Override
+    public String displayName() {
+        return "StackOverflow";
+    }
+
+    @Override
+    public String description() {
+        return "отслеживание вопросов: новые ответы и комментарии";
+    }
+
+    @Override
+    public String exampleUrl() {
+        return "https://stackoverflow.com/questions/12345678";
+    }
+
     private List<String> pathSegments(URI uri) {
         String path = uri.getPath();
 

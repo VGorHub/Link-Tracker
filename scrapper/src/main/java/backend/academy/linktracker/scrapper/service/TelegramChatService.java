@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.service;
 import backend.academy.linktracker.scrapper.configuration.cache.CacheNames;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyRegisteredException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
@@ -22,12 +23,12 @@ public class TelegramChatService {
     private final LinkRepository linkRepository;
     private final SubscriptionRepository subscriptionRepository;
 
-    public void register(long chatId) {
+    public void register(long chatId, ChatChannel channel) {
         if (telegramChatRepository.existsById(chatId)) {
             throw new ChatAlreadyRegisteredException(chatId);
         }
 
-        telegramChatRepository.save(new TelegramChat(chatId));
+        telegramChatRepository.save(new TelegramChat(chatId, channel));
     }
 
     @Transactional

@@ -20,6 +20,10 @@ management:
 spring:
   application:
     name: scrapper
+  task:
+    scheduling:
+      pool:
+        size: 2
   cache:
     type: ${SCRAPPER_CACHE_TYPE:redis}
   datasource:
@@ -62,6 +66,7 @@ app:
     kafka:
       topic: ${SCRAPPER_NOTIFICATION_KAFKA_TOPIC:link-updates}
       raw-updates-topic: ${SCRAPPER_NOTIFICATION_RAW_UPDATES_TOPIC:link.raw-updates}
+      heartbeat-interval-ms: ${SCRAPPER_NOTIFICATION_KAFKA_HEARTBEAT_INTERVAL_MS:30000}
   http:
     retryable-statuses:
       - 500
@@ -84,6 +89,10 @@ app:
     read-timeout: 10s
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    connect-timeout: 3s
+    read-timeout: 10s
+  tusur:
+    base-url: ${TUSUR_BASE_URL:https://tusur.ru}
     connect-timeout: 3s
     read-timeout: 10s
 

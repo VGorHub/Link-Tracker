@@ -15,6 +15,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import backend.academy.linktracker.api.dto.AddLinkRequest;
+import backend.academy.linktracker.api.dto.ChatChannel;
 import backend.academy.linktracker.api.dto.LinkResponse;
 import backend.academy.linktracker.api.dto.ListLinksResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
@@ -41,9 +42,33 @@ class ScrapperClientTest {
     void shouldRegisterChat() {
         server.expect(requestTo("http://localhost/tg-chat/1"))
                 .andExpect(method(POST))
+                .andExpect(header("Channel", "TELEGRAM"))
                 .andRespond(withNoContent());
 
         client.registerChat(1L);
+
+        server.verify();
+    }
+
+    @Test
+    void shouldRegisterChatWithMaxChannel() {
+        server.expect(requestTo("http://localhost/tg-chat/1"))
+                .andExpect(method(POST))
+                .andExpect(header("Channel", "MAX"))
+                .andRespond(withNoContent());
+
+        client.registerChat(1L, ChatChannel.MAX);
+
+        server.verify();
+    }
+
+    @Test
+    void shouldDeleteChat() {
+        server.expect(requestTo("http://localhost/tg-chat/1"))
+                .andExpect(method(DELETE))
+                .andRespond(withNoContent());
+
+        client.deleteChat(1L);
 
         server.verify();
     }
@@ -79,6 +104,21 @@ class ScrapperClientTest {
 
         assertEquals(1, response.getSize());
         assertEquals("java", response.getLinks().getFirst().getTags().getFirst());
+    }
+
+    @Test
+    void shouldLoadSupportedSources() {
+        server.expect(requestTo("http://localhost/links/sources"))
+                .andExpect(method(GET))
+                .andRespond(withSuccess(
+                        "{\"sources\":[{\"name\":\"GitHub\",\"description\":\"репозитории\","
+                                + "\"example\":\"https://github.com/owner/repo\"}]}",
+                        MediaType.APPLICATION_JSON));
+
+        var response = client.getSources();
+
+        assertEquals(1, response.getSources().size());
+        assertEquals("GitHub", response.getSources().getFirst().getName());
     }
 
     @Test

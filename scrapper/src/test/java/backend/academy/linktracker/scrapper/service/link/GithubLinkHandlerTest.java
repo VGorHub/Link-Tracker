@@ -32,4 +32,11 @@ class GithubLinkHandlerTest {
     void shouldThrowForInvalidGithubUrl() {
         assertThrows(UnsupportedLinkException.class, () -> handler.parse("https://github.com/test-owner"));
     }
+
+    @Test
+    void shouldDescribeSource() {
+        assertEquals("GitHub", handler.displayName());
+        assertFalse(handler.description().isBlank());
+        assertTrue(handler.exampleUrl().startsWith("https://github.com"));
+    }
 }

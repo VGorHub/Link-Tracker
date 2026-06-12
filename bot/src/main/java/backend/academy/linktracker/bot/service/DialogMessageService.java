@@ -7,6 +7,7 @@ import static backend.academy.linktracker.bot.messages.BotMessages.LINK_TRACKED_
 import static backend.academy.linktracker.bot.messages.BotMessages.LINK_UNTRACKED_RESPONSE;
 import static backend.academy.linktracker.bot.messages.BotMessages.NO_ACTIVE_DIALOG_FALLBACK_RESPONSE;
 import static backend.academy.linktracker.bot.messages.BotMessages.TRACK_TAGS_REQUEST;
+import static backend.academy.linktracker.bot.messages.BotMessages.UNSUPPORTED_LINK_RESPONSE;
 
 import backend.academy.linktracker.api.dto.AddLinkRequest;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
@@ -70,6 +71,10 @@ public class DialogMessageService {
             return new SendMessage(chatId, LINK_TRACKED_RESPONSE);
         } catch (ScrapperClientException exception) {
             dialogSessionRepository.deleteByChatId(chatId);
+
+            if (exception.getStatusCode() == 400) {
+                return new SendMessage(chatId, UNSUPPORTED_LINK_RESPONSE);
+            }
 
             if (exception.getStatusCode() == 409) {
                 return new SendMessage(chatId, LINK_ALREADY_TRACKED_RESPONSE);

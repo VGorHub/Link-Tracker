@@ -20,7 +20,6 @@ public class MaxApiClient {
                 .post()
                 .uri(uriBuilder -> uriBuilder
                         .path("/messages")
-                        .queryParam("access_token", maxProperties.getToken())
                         .queryParam("chat_id", chatId)
                         .build())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -39,7 +38,7 @@ public class MaxApiClient {
         return maxRestClient
                 .get()
                 .uri(uriBuilder -> {
-                    uriBuilder.path("/updates").queryParam("access_token", maxProperties.getToken());
+                    uriBuilder.path("/updates").queryParam("timeout", maxProperties.getLongPollTimeout());
                     if (marker != null) {
                         uriBuilder.queryParam("marker", marker);
                     }

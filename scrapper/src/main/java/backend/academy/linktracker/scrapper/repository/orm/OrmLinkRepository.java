@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.configuration.persistence.Conditiona
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.orm.jpa.OrmLinkJpaRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -26,8 +27,8 @@ public class OrmLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<Link> claimNextBatch(int limit) {
-        return jpaRepository.claimNextBatch(limit).stream()
+    public List<Link> claimNextBatch(int limit, Instant checkedBefore) {
+        return jpaRepository.claimNextBatch(limit, checkedBefore).stream()
                 .map(OrmRepositoryMapper::toDomain)
                 .toList();
     }

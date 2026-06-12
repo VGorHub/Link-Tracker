@@ -19,7 +19,10 @@ public class SqlTelegramChatRepository implements TelegramChatRepository {
 
     @Override
     public TelegramChat save(TelegramChat telegramChat) {
-        jdbcTemplate.update("insert into telegram_chat (telegram_chat_id) values (?)", telegramChat.getId());
+        jdbcTemplate.update(
+                "insert into telegram_chat (telegram_chat_id, channel) values (?, ?)",
+                telegramChat.getId(),
+                telegramChat.getChannel().name());
         return telegramChat;
     }
 
@@ -39,7 +42,7 @@ public class SqlTelegramChatRepository implements TelegramChatRepository {
     public Optional<TelegramChat> findById(long chatId) {
         return jdbcTemplate
                 .query(
-                        "select telegram_chat_id from telegram_chat where telegram_chat_id = ?",
+                        "select telegram_chat_id, channel from telegram_chat where telegram_chat_id = ?",
                         (rs, rowNum) -> SqlRepositorySupport.mapTelegramChat(rs),
                         chatId)
                 .stream()

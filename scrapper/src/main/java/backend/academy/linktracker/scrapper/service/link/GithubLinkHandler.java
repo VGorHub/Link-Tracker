@@ -40,6 +40,21 @@ public class GithubLinkHandler implements LinkHandler {
         return new GithubParsedLink(segments.get(0), segments.get(1));
     }
 
+    @Override
+    public String displayName() {
+        return "GitHub";
+    }
+
+    @Override
+    public String description() {
+        return "отслеживание репозиториев: новые issues и pull requests";
+    }
+
+    @Override
+    public String exampleUrl() {
+        return "https://github.com/owner/repo";
+    }
+
     private List<String> extractPathSegments(URI uri) {
         String path = uri.getPath();
         if (path == null || path.isBlank()) {

@@ -4,6 +4,7 @@ import static backend.academy.linktracker.bot.messages.BotMessages.ALREADY_REGIS
 import static backend.academy.linktracker.bot.messages.BotMessages.START_DESCRIPTION;
 import static backend.academy.linktracker.bot.messages.BotMessages.START_RESPONSE;
 
+import backend.academy.linktracker.api.dto.ChatChannel;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.commands.BotCommands;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
@@ -30,10 +31,15 @@ public class StartCommandHandler implements TelegramCommandHandler {
 
     @Override
     public SendMessage handle(Update update) {
+        return handle(update, ChatChannel.TELEGRAM);
+    }
+
+    @Override
+    public SendMessage handle(Update update, ChatChannel channel) {
         long chatId = update.message().chat().id();
 
         try {
-            scrapperClient.registerChat(chatId);
+            scrapperClient.registerChat(chatId, channel);
             return new SendMessage(chatId, START_RESPONSE);
         } catch (ScrapperClientException exception) {
             if (exception.getStatusCode() == 409) {

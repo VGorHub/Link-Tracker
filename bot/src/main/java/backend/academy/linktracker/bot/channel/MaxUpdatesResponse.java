@@ -8,12 +8,16 @@ import java.util.List;
 public record MaxUpdatesResponse(List<MaxUpdate> updates, Long marker) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record MaxUpdate(@JsonProperty("update_type") String updateType, MaxMessage message) {
+    public record MaxUpdate(
+            @JsonProperty("update_type") String updateType,
+            @JsonProperty("chat_id") Long directChatId,
+            MaxMessage message) {
 
         public Long chatId() {
-            return message != null && message.recipient() != null
-                    ? message.recipient().chatId()
-                    : null;
+            if (message != null && message.recipient() != null) {
+                return message.recipient().chatId();
+            }
+            return directChatId;
         }
 
         public String text() {

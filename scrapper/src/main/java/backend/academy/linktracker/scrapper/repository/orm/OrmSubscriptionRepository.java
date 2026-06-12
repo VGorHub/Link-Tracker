@@ -5,6 +5,7 @@ import backend.academy.linktracker.scrapper.entity.orm.OrmSubscriptionEntity;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.model.TelegramChat;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.orm.jpa.OrmLinkJpaRepository;
@@ -76,6 +77,13 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
     @Override
     public List<Long> findChatIdsByLinkId(long linkId) {
         return subscriptionJpaRepository.findChatIdsByLinkId(linkId);
+    }
+
+    @Override
+    public List<TelegramChat> findChatsByLinkId(long linkId) {
+        return subscriptionJpaRepository.findAllByLinkIdOrderById(linkId).stream()
+                .map(entity -> OrmRepositoryMapper.toDomain(entity.getChat()))
+                .toList();
     }
 
     @Override

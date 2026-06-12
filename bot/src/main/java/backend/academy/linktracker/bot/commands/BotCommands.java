@@ -10,4 +10,5 @@ public class BotCommands {
     public static final String UNTRACK = "/untrack";
     public static final String LIST = "/list";
     public static final String CANCEL = "/cancel";
+    public static final String SOURCES = "/sources";
 }

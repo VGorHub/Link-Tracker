@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.api.dto.ChatChannel;
 import backend.academy.linktracker.bot.commands.handler.TelegramCommandHandler;
 import backend.academy.linktracker.bot.commands.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.repository.DialogSessionRepository;
@@ -58,7 +59,7 @@ class CommandDispatcherTest {
         SendMessage expected = new SendMessage(1L, "ok");
         when(dialogSessionRepository.existsByChatId(1L)).thenReturn(true);
         when(handler.supports("/start")).thenReturn(true);
-        when(handler.handle(update)).thenReturn(expected);
+        when(handler.handle(update, ChatChannel.TELEGRAM)).thenReturn(expected);
         CommandDispatcher dispatcher = new CommandDispatcher(
                 List.of(handler),
                 unknownHandler,
@@ -70,7 +71,7 @@ class CommandDispatcherTest {
 
         assertEquals(expected, result);
         verify(dialogSessionRepository).deleteByChatId(1L);
-        verify(handler).handle(update);
+        verify(handler).handle(update, ChatChannel.TELEGRAM);
     }
 
     @Test
@@ -78,7 +79,7 @@ class CommandDispatcherTest {
         Update update = messageUpdate(1L, "/cancel");
         SendMessage expected = new SendMessage(1L, "cancel");
         when(handler.supports("/cancel")).thenReturn(true);
-        when(handler.handle(update)).thenReturn(expected);
+        when(handler.handle(update, ChatChannel.TELEGRAM)).thenReturn(expected);
         CommandDispatcher dispatcher = new CommandDispatcher(
                 List.of(handler),
                 unknownHandler,

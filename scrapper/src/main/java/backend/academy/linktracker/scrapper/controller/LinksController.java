@@ -3,8 +3,10 @@ package backend.academy.linktracker.scrapper.controller;
 import backend.academy.linktracker.api.dto.AddLinkRequest;
 import backend.academy.linktracker.api.dto.LinkResponse;
 import backend.academy.linktracker.api.dto.ListLinksResponse;
+import backend.academy.linktracker.api.dto.ListSourcesResponse;
 import backend.academy.linktracker.api.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import backend.academy.linktracker.scrapper.service.link.LinkParserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,11 +26,17 @@ public class LinksController {
     private static final String TG_CHAT_ID_HEADER = "Tg-Chat-Id";
 
     private final LinkService linkService;
+    private final LinkParserService linkParserService;
 
     @GetMapping
     public ListLinksResponse getAllLinks(
             @RequestHeader(TG_CHAT_ID_HEADER) long chatId, @RequestParam(required = false) String tag) {
         return linkService.getAllLinks(chatId, tag);
+    }
+
+    @GetMapping("/sources")
+    public ListSourcesResponse getSupportedSources() {
+        return new ListSourcesResponse(linkParserService.describeSources());
     }
 
     @PostMapping

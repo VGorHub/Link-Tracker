@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
+import backend.academy.linktracker.api.dto.ChatChannel;
 import backend.academy.linktracker.bot.commands.handler.TelegramCommandHandler;
 import backend.academy.linktracker.bot.commands.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.repository.DialogSessionRepository;
@@ -27,6 +28,10 @@ public class CommandDispatcher {
     private final MeterRegistry meterRegistry;
 
     public SendMessage dispatch(Update update) {
+        return dispatch(update, ChatChannel.TELEGRAM);
+    }
+
+    public SendMessage dispatch(Update update, ChatChannel channel) {
         Long chatId = extractChatId(update);
 
         if (chatId == null) {
@@ -50,7 +55,7 @@ public class CommandDispatcher {
 
             for (TelegramCommandHandler handler : handlers) {
                 if (handler.supports(command)) {
-                    return handler.handle(update);
+                    return handler.handle(update, channel);
                 }
             }
 

@@ -44,6 +44,12 @@ public class UpdateDescriptionFormatter {
                 preview(comment.body()));
     }
 
+    public static String formatTusurNews(String title, String url) {
+        return String.format(
+                "ТУСУР: новая публикация%nЗаголовок: %s%nСсылка: %s%n",
+                preview(fallback(title, "Без названия")), fallback(url, "unknown"));
+    }
+
     static String preview(String rawText) {
         String normalized = normalizeText(rawText);
         if (normalized.isEmpty()) {

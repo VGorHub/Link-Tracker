@@ -28,5 +28,7 @@ public class NotificationProperties {
 
         @NotEmpty
         private String rawUpdatesTopic = "link.raw-updates";
+
+        private long heartbeatIntervalMs = 30_000;
     }
 }

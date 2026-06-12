@@ -46,4 +46,20 @@ class KafkaLinkUpdateProducerTest {
 
         verify(kafkaTemplate).send("link-updates", "42", request);
     }
+
+    @Test
+    void shouldLogAndSurviveKafkaSendFailure() {
+        LinkUpdateRequest request = new LinkUpdateRequest(
+                42L, "https://github.com/example/repo", "repository updated", List.of(123456789L));
+        NotificationProperties properties = new NotificationProperties();
+        properties.getKafka().setTopic("link-updates");
+        KafkaLinkUpdateProducer producer = new KafkaLinkUpdateProducer(kafkaTemplate, properties);
+
+        when(kafkaTemplate.send("link-updates", "42", request))
+                .thenReturn(CompletableFuture.failedFuture(new RuntimeException("kafka down")));
+
+        producer.send(request);
+
+        verify(kafkaTemplate).send("link-updates", "42", request);
+    }
 }

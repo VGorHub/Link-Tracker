@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.repository.sql;
 
+import backend.academy.linktracker.scrapper.model.ChatChannel;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkSource;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -18,7 +19,7 @@ final class SqlRepositorySupport {
     private SqlRepositorySupport() {}
 
     static TelegramChat mapTelegramChat(ResultSet rs) throws SQLException {
-        return new TelegramChat(rs.getLong("telegram_chat_id"));
+        return new TelegramChat(rs.getLong("telegram_chat_id"), ChatChannel.valueOf(rs.getString("channel")));
     }
 
     static Link mapLink(ResultSet rs) throws SQLException {
