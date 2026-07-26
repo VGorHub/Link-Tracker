@@ -12,6 +12,7 @@ import org.apache.commons.text.StringEscapeUtils;
 public class UpdateDescriptionFormatter {
 
     private static final int PREVIEW_LIMIT = 1200;
+    private static final String EMPTY_PREVIEW = "Нет описания";
 
     public static String formatGithub(GithubIssueResponse issue) {
         String type = issue.isPullRequest() ? "PR" : "Issue";
@@ -44,16 +45,24 @@ public class UpdateDescriptionFormatter {
                 preview(comment.body()));
     }
 
-    public static String formatTusurNews(String title, String url) {
+    public static String formatTusurNews(String title, String url, String body) {
+        String bodyPreview = preview(body);
+        if (body == null || body.isBlank() || EMPTY_PREVIEW.equals(bodyPreview)) {
+            // тело статьи недоступно — старый формат (только заголовок + ссылка)
+            return String.format(
+                    "ТУСУР: новая публикация%nЗаголовок: %s%nСсылка: %s%n",
+                    preview(fallback(title, "Без названия")), fallback(url, "unknown"));
+        }
+        // тело есть — кладём его в "Превью: ", чтобы ai-agent смог суммаризировать
         return String.format(
-                "ТУСУР: новая публикация%nЗаголовок: %s%nСсылка: %s%n",
-                preview(fallback(title, "Без названия")), fallback(url, "unknown"));
+                "ТУСУР: новая публикация%nЗаголовок: %s%nСсылка: %s%nПревью: %s%n",
+                preview(fallback(title, "Без названия")), fallback(url, "unknown"), bodyPreview);
     }
 
     static String preview(String rawText) {
         String normalized = normalizeText(rawText);
         if (normalized.isEmpty()) {
-            return "Нет описания";
+            return EMPTY_PREVIEW;
         }
 
         if (normalized.length() <= PREVIEW_LIMIT) {
@@ -70,7 +79,7 @@ public class UpdateDescriptionFormatter {
 
         String withoutTags = rawText.replaceAll("<[^>]*>", " ");
         String decoded = StringEscapeUtils.unescapeHtml4(withoutTags);
-        return decoded.replace('\u00A0', ' ').replaceAll("\\s+", " ").trim();
+        return decoded.replace((char) 0x00A0, ' ').replaceAll("\\s+", " ").trim();
     }
 
     private static String fallback(String value, String fallback) {

@@ -65,12 +65,16 @@ class TusurLinkSourceCheckerTest {
     @Test
     void shouldDetectNewPublication() {
         mockPage(NEWS_PATH, PAGE_WITH_FRESH_NEWS);
+        mockPage(
+                FRESH_NEWS_PATH,
+                "<div class=\"news-item\"><p>Подробное тело свежей новости для суммаризации.</p></div>");
 
         LinkCheckResult result = checker.check(OLDER_NEWS_PATH, new TusurParsedLink(NEWS_PATH));
 
         assertTrue(result.updated());
         assertTrue(result.description().contains("Свежая новость"));
         assertTrue(result.description().contains("https://tusur.ru" + FRESH_NEWS_PATH));
+        assertTrue(result.description().contains("Превью: Подробное тело свежей новости для суммаризации."));
     }
 
     @Test
